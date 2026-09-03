@@ -9,374 +9,704 @@
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #f4f4f9;
+            background-color: #f3eee8;
+        }
+        .bg-blur-layer {
+            position: fixed;
+            inset: 0;
+            background-image: url('background.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            filter: blur(10px);
+            transform: scale(1.06);
+            z-index: -2;
+        }
+        .bg-overlay-layer {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.25) 0%, rgba(63, 51, 54, 0.25) 100%);
+            z-index: -1;
+            pointer-events: none;
         }
     </style>
 </head>
-<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+<body class="flex items-center justify-center min-h-screen p-3 sm:p-6 relative overflow-x-hidden">
 
-    <div class="bg-white rounded-xl shadow-2xl p-8 w-full max-w-6xl flex flex-col lg:flex-row transform transition-all duration-300 hover:scale-[1.01]">
+    <!-- Camadas de fundo com efeito blur e vinheta quente -->
+    <div class="bg-blur-layer"></div>
+    <div class="bg-overlay-layer"></div>
+
+    <div class="bg-[#FAF8F5] border border-[#E8DEC8]/80 rounded-2xl shadow-[0_25px_60px_-15px_rgba(63,51,54,0.3)] p-5 sm:p-8 w-full max-w-6xl flex flex-col lg:flex-row gap-8 transition-all duration-300">
         
-        <!-- Left Column -->
-        <div class="lg:w-1/2 w-full lg:pr-8 mb-8 lg:mb-0">
-            <h1 class="text-3xl font-bold text-gray-800 mb-6 text-center">Calculadora de Taxas de Cartão</h1>
-            <p class="text-gray-600 text-center mb-8">Insira o valor e selecione a bandeira do cartão para ver as taxas.</p>
-
-            <div class="mb-6">
-                <label for="initialValue" class="block text-sm font-medium text-gray-700 mb-2">Preço a vista ( Crediário)</label>
-                <div class="relative rounded-lg shadow-sm">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <span class="text-gray-500 sm:text-sm">R$</span>
-                    </div>
-                    <input type="text" id="initialValue" class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 transition duration-300 ease-in-out">
+        <!-- Coluna Esquerda: Formulário e Controles -->
+        <div class="lg:w-1/2 w-full flex flex-col justify-between">
+            <div>
+                <!-- Cabeçalho -->
+                <div class="text-center lg:text-left mb-6">
+                    <h1 class="text-2xl sm:text-3xl font-bold text-gray-800 mb-1">Calculadora de Taxas</h1>
+                    <p class="text-gray-500 text-sm">Simule o valor final com repasse de taxas para receber 100% líquido.</p>
                 </div>
-            </div>
 
-            <!-- Novo Layout: Seletor, Valor da Parcela e Total -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-                <div>
-                    <label for="installmentSelect" class="block text-sm font-medium text-gray-700 mb-2">Parcelas</label>
-                    <div class="relative">
-                        <select id="installmentSelect" class="w-full pl-3 pr-8 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 appearance-none bg-white transition duration-300 text-gray-700 text-sm">
-                            <option value="debit">Débito</option>
-                            <option value="1x">Crédito à Vista (1x)</option>
-                            <option value="2x">2x</option>
-                            <option value="3x">3x</option>
-                            <option value="4x">4x</option>
-                            <option value="5x">5x</option>
-                            <option value="6x">6x</option>
-                            <option value="7x">7x</option>
-                            <option value="8x">8x</option>
-                            <option value="9x">9x</option>
-                            <option value="10x">10x</option>
-                            <option value="11x">11x</option>
-                            <option value="12x">12x</option>
-                        </select>
-                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-500">
-                            <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+                <!-- Campo de Valor com Máscara Automática -->
+                <div class="mb-5">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label for="initialValue" class="text-sm font-semibold text-gray-700">Preço à vista (Valor Líquido a Receber)</label>
+                        <span class="text-xs text-orange-600 font-medium cursor-pointer hover:underline" id="quickClearInput">Limpar valor</span>
+                    </div>
+                    <div class="relative rounded-xl shadow-sm">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                            <span class="text-gray-500 font-bold text-base">R$</span>
+                        </div>
+                        <input 
+                            type="text" 
+                            id="initialValue" 
+                            inputmode="numeric" 
+                            placeholder="0,00"
+                            class="w-full pl-11 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 text-lg font-bold text-gray-800 transition duration-200 ease-in-out"
+                        >
+                    </div>
+                    <!-- Mensagem de erro inline -->
+                    <p id="inputError" class="text-xs text-red-500 mt-1.5 hidden flex items-center gap-1">
+                        <svg class="w-3.5 h-3.5 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>Por favor, insira um valor válido maior que zero.</span>
+                    </p>
+                </div>
+
+                <!-- Seletor de Bandeiras em Cards Interativos -->
+                <div class="mb-5">
+                    <label class="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-2.5">Selecione a Bandeira</label>
+                    <div class="grid grid-cols-5 gap-2 sm:gap-3" id="brandCardsContainer">
+                        <!-- Elo -->
+                        <label class="cursor-pointer group">
+                            <input type="radio" id="elo" name="cardBrand" value="elo" checked class="peer sr-only">
+                            <div class="flex flex-col items-center justify-center p-2 rounded-xl border-2 border-gray-200 bg-white hover:border-orange-300 peer-checked:border-orange-500 peer-checked:bg-orange-50/70 peer-checked:shadow-sm transition-all duration-200 h-20 text-center">
+                                <picture>
+                                    <source srcset="elo.webp" type="image/webp">
+                                    <img src="elo.jpg" alt="Elo" class="h-6 w-auto object-contain transition-transform group-hover:scale-105">
+                                </picture>
+                                <span class="text-[11px] font-semibold text-gray-700 mt-1.5 peer-checked:text-orange-600">Elo</span>
+                            </div>
+                        </label>
+                        <!-- Mastercard -->
+                        <label class="cursor-pointer group">
+                            <input type="radio" id="mastercard" name="cardBrand" value="mastercard" class="peer sr-only">
+                            <div class="flex flex-col items-center justify-center p-2 rounded-xl border-2 border-gray-200 bg-white hover:border-orange-300 peer-checked:border-orange-500 peer-checked:bg-orange-50/70 peer-checked:shadow-sm transition-all duration-200 h-20 text-center">
+                                <picture>
+                                    <source srcset="master.webp" type="image/webp">
+                                    <img src="master.jpg" alt="Mastercard" class="h-6 w-auto object-contain transition-transform group-hover:scale-105">
+                                </picture>
+                                <span class="text-[11px] font-semibold text-gray-700 mt-1.5 peer-checked:text-orange-600">Master</span>
+                            </div>
+                        </label>
+                        <!-- Visa -->
+                        <label class="cursor-pointer group">
+                            <input type="radio" id="visa" name="cardBrand" value="visa" class="peer sr-only">
+                            <div class="flex flex-col items-center justify-center p-2 rounded-xl border-2 border-gray-200 bg-white hover:border-orange-300 peer-checked:border-orange-500 peer-checked:bg-orange-50/70 peer-checked:shadow-sm transition-all duration-200 h-20 text-center">
+                                <picture>
+                                    <source srcset="visa.webp" type="image/webp">
+                                    <img src="visa.jpg" alt="Visa" class="h-6 w-auto object-contain transition-transform group-hover:scale-105">
+                                </picture>
+                                <span class="text-[11px] font-semibold text-gray-700 mt-1.5 peer-checked:text-orange-600">Visa</span>
+                            </div>
+                        </label>
+                        <!-- Amex -->
+                        <label class="cursor-pointer group">
+                            <input type="radio" id="americanExpress" name="cardBrand" value="americanExpress" class="peer sr-only">
+                            <div class="flex flex-col items-center justify-center p-2 rounded-xl border-2 border-gray-200 bg-white hover:border-orange-300 peer-checked:border-orange-500 peer-checked:bg-orange-50/70 peer-checked:shadow-sm transition-all duration-200 h-20 text-center">
+                                <picture>
+                                    <source srcset="amex.webp" type="image/webp">
+                                    <img src="amex.jpg" alt="Amex" class="h-6 w-auto object-contain transition-transform group-hover:scale-105">
+                                </picture>
+                                <span class="text-[11px] font-semibold text-gray-700 mt-1.5 peer-checked:text-orange-600">Amex</span>
+                            </div>
+                        </label>
+                        <!-- Hipercard -->
+                        <label class="cursor-pointer group">
+                            <input type="radio" id="hipercard" name="cardBrand" value="hipercard" class="peer sr-only">
+                            <div class="flex flex-col items-center justify-center p-2 rounded-xl border-2 border-gray-200 bg-white hover:border-orange-300 peer-checked:border-orange-500 peer-checked:bg-orange-50/70 peer-checked:shadow-sm transition-all duration-200 h-20 text-center">
+                                <picture>
+                                    <source srcset="hiper.webp" type="image/webp">
+                                    <img src="hiper.jpg" alt="Hipercard" class="h-6 w-auto object-contain transition-transform group-hover:scale-105">
+                                </picture>
+                                <span class="text-[11px] font-semibold text-gray-700 mt-1.5 peer-checked:text-orange-600">Hiper</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Seletor de Parcelas e Resultados Destaque -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+                    <div>
+                        <label for="installmentSelect" class="block text-xs font-semibold text-gray-600 mb-1.5">Parcelas</label>
+                        <div class="relative">
+                            <select id="installmentSelect" class="w-full pl-3 pr-8 py-2.5 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 appearance-none bg-white text-gray-700 text-sm font-semibold transition duration-200">
+                                <option value="debit">Débito</option>
+                                <option value="1x">Crédito à Vista (1x)</option>
+                                <option value="2x">2x</option>
+                                <option value="3x">3x</option>
+                                <option value="4x">4x</option>
+                                <option value="5x">5x</option>
+                                <option value="6x">6x</option>
+                                <option value="7x">7x</option>
+                                <option value="8x">8x</option>
+                                <option value="9x">9x</option>
+                                <option value="10x">10x</option>
+                                <option value="11x">11x</option>
+                                <option value="12x">12x</option>
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-gray-500">
+                                <svg class="fill-current h-4 w-4" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Total a Cobrar (Destaque ~10% maior para digitar na máquina) -->
+                    <div class="sm:-mt-1">
+                        <label for="parceladoValue" class="block text-xs font-bold text-orange-900 mb-1 flex items-center justify-between">
+                            <span>Total a Cobrar</span>
+                            <span class="bg-orange-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-tight">Na Máquina</span>
+                        </label>
+                        <div class="relative rounded-xl shadow-md">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <span class="text-orange-600 sm:text-sm font-extrabold">R$</span>
+                            </div>
+                            <input 
+                                type="text" 
+                                id="parceladoValue" 
+                                readonly 
+                                value="0,00" 
+                                class="w-full pl-9 pr-2 py-3 border-2 border-orange-500 bg-orange-100/80 rounded-xl focus:outline-none text-orange-950 font-extrabold text-base sm:text-lg transition-all"
+                            >
+                        </div>
+                    </div>
+                    <div>
+                        <label for="installmentValueDisplay" class="block text-xs font-semibold text-gray-600 mb-1.5">Valor da Parcela</label>
+                        <div class="relative rounded-xl shadow-sm">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <span class="text-gray-500 sm:text-xs font-bold">R$</span>
+                            </div>
+                            <input type="text" id="installmentValueDisplay" readonly value="0,00" class="w-full pl-9 pr-2 py-2.5 border border-orange-200 bg-orange-50/70 rounded-xl focus:outline-none text-orange-700 font-bold text-sm">
                         </div>
                     </div>
                 </div>
-                <div>
-                    <label for="installmentValueDisplay" class="block text-sm font-medium text-gray-700 mb-2">Valor da Parcela</label>
-                    <div class="relative rounded-lg shadow-sm">
-                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                            <span class="text-gray-500 sm:text-xs">R$</span>
-                        </div>
-                        <input type="text" id="installmentValueDisplay" readonly class="w-full pl-8 pr-2 py-2 border border-gray-300 bg-orange-50 rounded-lg focus:outline-none text-orange-700 font-bold text-sm">
-                    </div>
-                </div>
-                <div>
-                    <label for="parceladoValue" class="block text-sm font-medium text-gray-700 mb-2">Total Parcelado</label>
-                    <div class="relative rounded-lg shadow-sm">
-                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                            <span class="text-gray-500 sm:text-xs">R$</span>
-                        </div>
-                        <input type="text" id="parceladoValue" readonly class="w-full pl-8 pr-2 py-2 border border-gray-300 bg-orange-50 rounded-lg focus:outline-none text-orange-700 font-bold text-sm">
-                    </div>
-                </div>
-            </div>
 
-            <div class="mb-6">
-                <label class="block text-sm font-medium text-gray-700 mb-3">Selecione a Bandeira</label>
-                <div class="flex flex-wrap justify-center space-x-4 items-center">
-                    <div class="flex items-center space-x-2">
-                        <input type="radio" id="elo" name="cardBrand" value="elo" checked class="form-radio text-orange-500 focus:ring-orange-500">
-                        <label for="elo" class="text-gray-700 font-medium cursor-pointer">
-                            <img src="elo.jpg" alt="Logo Elo" class="h-6">
-                        </label>
+                <!-- Detalhamento / Demonstrativo Financeiro -->
+                <div id="breakdownContainer" class="bg-[#F3EDE6]/80 border border-[#E5DDD4] rounded-xl p-3 mb-5 text-xs text-stone-700 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                    <div>
+                        <span>Taxa aplicada: </span>
+                        <span id="summaryRate" class="font-bold text-gray-800">0,00%</span>
                     </div>
-                    <div class="flex items-center space-x-2">
-                        <input type="radio" id="mastercard" name="cardBrand" value="mastercard" class="form-radio text-orange-500 focus:ring-orange-500">
-                        <label for="mastercard" class="text-gray-700 font-medium cursor-pointer">
-                            <img src="master.jpg" alt="Logo Mastercard" class="h-6">
-                        </label>
+                    <div>
+                        <span>Custo da máquina: </span>
+                        <span id="summaryFee" class="font-bold text-red-600">R$ 0,00</span>
                     </div>
-                    <div class="flex items-center space-x-2">
-                        <input type="radio" id="visa" name="cardBrand" value="visa" class="form-radio text-orange-500 focus:ring-orange-500">
-                        <label for="visa" class="text-gray-700 font-medium cursor-pointer">
-                            <img src="visa.jpg" alt="Logo Visa" class="h-6">
-                        </label>
+                    <div>
+                        <span>Você recebe: </span>
+                        <span id="summaryNet" class="font-bold text-emerald-600">R$ 0,00 (100%)</span>
                     </div>
-                    <div class="flex items-center space-x-2">
-                        <input type="radio" id="americanExpress" name="cardBrand" value="americanExpress" class="form-radio text-orange-500 focus:ring-orange-500">
-                        <label for="americanExpress" class="text-gray-700 font-medium cursor-pointer">
-                            <img src="amex.jpg" alt="Logo American Express" class="h-6">
-                        </label>
-                    </div>
-                    <div class="flex items-center space-x-2">
-                        <input type="radio" id="hipercard" name="cardBrand" value="hipercard" class="form-radio text-orange-500 focus:ring-orange-500">
-                        <label for="hipercard" class="text-gray-700 font-medium cursor-pointer">
-                            <img src="hiper.jpg" alt="Logo Hipercard" class="h-6">
-                        </label>
-                    </div>
+                </div>
+
+                <!-- Botões de Ação -->
+                <div class="flex flex-wrap gap-2.5 mb-5">
+                    <button id="calculateBtn" class="flex-1 sm:flex-initial bg-orange-600 hover:bg-orange-700 text-white font-bold py-2.5 px-6 rounded-xl shadow-md transition duration-200 flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                        <span>Calcular</span>
+                    </button>
+                    <button id="copyWhatsappBtn" class="flex-1 sm:flex-initial bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-5 rounded-xl shadow-md transition duration-200 flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+                        <span>Copiar p/ WhatsApp</span>
+                    </button>
+                    <button id="clearBtn" class="bg-stone-200/80 hover:bg-stone-300 text-stone-700 font-bold py-2.5 px-4 rounded-xl transition duration-200">
+                        Limpar
+                    </button>
                 </div>
             </div>
 
-            <div class="flex justify-center mb-8 space-x-4">
-                <button id="calculateBtn" class="bg-orange-600 text-white font-bold py-3 px-8 rounded-lg shadow-md hover:bg-orange-700 transition duration-300 ease-in-out">Calcular</button>
-                <button id="clearBtn" class="bg-gray-300 text-gray-800 font-bold py-3 px-8 rounded-lg shadow-md hover:bg-gray-400 transition duration-300 ease-in-out">Limpar</button>
-            </div>
-
-            <div id="results" class="hidden">
-                <div class="grid md:grid-cols-2 gap-6">
-                    <!-- Débito Card -->
-                    <div id="debitCardContainer" class="bg-gray-50 rounded-lg p-6 shadow-inner border-l-4 border-orange-500 flex flex-col items-center justify-center">
-                        <h2 class="text-xl font-semibold text-gray-800 mb-2">Débito</h2>
-                        <!-- Valor Oculto -->
-                        <p class="text-gray-600">Taxa: <span id="debitRate" class="font-bold text-gray-800 text-lg"></span></p>
-                    </div>
-
-                    <!-- Crédito Card -->
-                    <div class="bg-gray-50 rounded-lg p-6 shadow-inner border-l-4 border-orange-500 flex flex-col items-center justify-center">
-                        <h2 class="text-xl font-semibold text-gray-800 mb-2">Crédito à Vista</h2>
-                        <!-- Valor Oculto -->
-                        <p class="text-gray-600">Taxa: <span id="creditRate" class="font-bold text-gray-800 text-lg"></span></p>
-                    </div>
+            <!-- Resumo Rápido Débito e Crédito 1x -->
+            <div id="results" class="grid grid-cols-2 gap-3 pt-3 border-t border-[#E5DDD4]">
+                <div id="debitCardContainer" class="bg-orange-50/60 rounded-xl p-3 border-l-4 border-orange-500 border border-orange-100">
+                    <span class="text-xs font-semibold text-stone-600 block">Débito</span>
+                    <span id="debitRate" class="text-sm font-bold text-stone-800 block mt-0.5">--</span>
+                    <span id="debitTotalDisplay" class="text-xs text-orange-600 font-medium block mt-0.5">--</span>
+                </div>
+                <div id="creditCardContainer" class="bg-orange-50/60 rounded-xl p-3 border-l-4 border-orange-500 border border-orange-100">
+                    <span class="text-xs font-semibold text-stone-600 block">Crédito à Vista</span>
+                    <span id="creditRate" class="text-sm font-bold text-stone-800 block mt-0.5">--</span>
+                    <span id="creditTotalDisplay" class="text-xs text-orange-600 font-medium block mt-0.5">--</span>
                 </div>
             </div>
         </div>
 
-        <!-- Right Column - Installments -->
-        <div class="lg:w-1/2 w-full">
-            <h3 class="text-xl font-semibold text-gray-800 mb-4">Taxas de Parcelamento</h3>
-            <div id="installments" class="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                <!-- Installments will be dynamically added here -->
+        <!-- Coluna Direita: Grade Completa de Parcelas com Valores Reais -->
+        <div class="lg:w-1/2 w-full flex flex-col bg-[#F3EDE6]/70 p-4 sm:p-5 rounded-2xl border border-[#E5DDD4]">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-gray-800">Simulação de Parcelamento</h2>
+                    <p class="text-xs text-gray-500">Clique na parcela desejada para selecionar</p>
+                </div>
+                <span id="brandBadge" class="text-xs font-semibold bg-orange-100 text-orange-700 px-2.5 py-1 rounded-full uppercase">Elo</span>
+            </div>
+
+            <!-- Grade Dinâmica das Parcelas (1x a 12x) -->
+            <div id="installments" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 overflow-y-auto max-h-[560px] pr-1">
+                <!-- Preenchido via JavaScript -->
             </div>
         </div>
+
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform transition-all duration-300 translate-y-20 opacity-0 pointer-events-none flex items-center gap-2 bg-gray-900 text-white text-xs sm:text-sm font-medium py-3 px-5 rounded-xl shadow-2xl">
+        <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        <span id="toastMessage">Orçamento copiado com sucesso!</span>
     </div>
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            // Elementos do DOM
             const initialValueInput = document.getElementById('initialValue');
+            const inputError = document.getElementById('inputError');
+            const quickClearInput = document.getElementById('quickClearInput');
             const calculateBtn = document.getElementById('calculateBtn');
             const clearBtn = document.getElementById('clearBtn');
-            const resultsDiv = document.getElementById('results');
-            const debitRateSpan = document.getElementById('debitRate');
-            const creditRateSpan = document.getElementById('creditRate');
-            const installmentsDiv = document.getElementById('installments');
-            const debitCardContainer = document.getElementById('debitCardContainer');
-            const cardBrandRadios = document.querySelectorAll('input[name="cardBrand"]');
-            
-            // Novos elementos
+            const copyWhatsappBtn = document.getElementById('copyWhatsappBtn');
+            const brandBadge = document.getElementById('brandBadge');
             const installmentSelect = document.getElementById('installmentSelect');
-            const parceladoValueInput = document.getElementById('parceladoValue');
             const installmentValueDisplay = document.getElementById('installmentValueDisplay');
+            const parceladoValueInput = document.getElementById('parceladoValue');
+            const debitCardContainer = document.getElementById('debitCardContainer');
+            const debitRateSpan = document.getElementById('debitRate');
+            const debitTotalDisplay = document.getElementById('debitTotalDisplay');
+            const creditRateSpan = document.getElementById('creditRate');
+            const creditTotalDisplay = document.getElementById('creditTotalDisplay');
+            const installmentsDiv = document.getElementById('installments');
+            const summaryRate = document.getElementById('summaryRate');
+            const summaryFee = document.getElementById('summaryFee');
+            const summaryNet = document.getElementById('summaryNet');
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
 
-            // --- CONFIGURAÇÃO DE TAXAS (EM PORCENTAGEM) ---
-            // Edite os valores abaixo para ajustar as taxas de cada bandeira.
+            // Taxas das bandeiras (%)
             const cardRates = {
                 elo: {
+                    name: 'Elo',
                     debit: 1.28,
                     credit: 3.86,
                     installments: {
-                        '2x': 5.00,
-                        '3x': 6.00,
-                        '4x': 6.00,
-                        '5x': 7.00,
-                        '6x': 8.00,
-                        '7x': 9.00,
-                        '8x': 10.00,
-                        '9x': 11.00,
-                        '10x': 12.00,
-                        '11x': 13.00,
-                        '12x': 14.00,
+                        '2x': 5.00, '3x': 6.00, '4x': 6.00, '5x': 7.00,
+                        '6x': 8.00, '7x': 9.00, '8x': 10.00, '9x': 11.00,
+                        '10x': 12.00, '11x': 13.00, '12x': 14.00,
                     }
                 },
                 mastercard: {
+                    name: 'Mastercard',
                     debit: 0.76,
                     credit: 3.30,
                     installments: {
-                        '2x': 5.00,
-                        '3x': 5.00,
-                        '4x': 6.00,
-                        '5x': 7.00,
-                        '6x': 8.00,
-                        '7x': 9.00,
-                        '8x': 10.00,
-                        '9x': 11.00,
-                        '10x': 12.00,
-                        '11x': 13.00,
-                        '12x': 14.00,
+                        '2x': 5.00, '3x': 5.00, '4x': 6.00, '5x': 7.00,
+                        '6x': 8.00, '7x': 9.00, '8x': 10.00, '9x': 11.00,
+                        '10x': 12.00, '11x': 13.00, '12x': 14.00,
                     }
                 },
                 visa: {
+                    name: 'Visa',
                     debit: 0.82,
                     credit: 3.37,
                     installments: {
-                        '2x': 5.00,
-                        '3x': 5.00,
-                        '4x': 6.00,
-                        '5x': 7.00,
-                        '6x': 8.00,
-                        '7x': 9.00,
-                        '8x': 10.00,
-                        '9x': 11.00,
-                        '10x': 12.00,
-                        '11x': 13.00,
-                        '12x': 14.00,
+                        '2x': 5.00, '3x': 5.00, '4x': 6.00, '5x': 7.00,
+                        '6x': 8.00, '7x': 9.00, '8x': 10.00, '9x': 11.00,
+                        '10x': 12.00, '11x': 13.00, '12x': 14.00,
                     }
                 },
                 americanExpress: {
-                    debit: 0, // 0 = Desativado
+                    name: 'American Express',
+                    debit: 0, // Desativado
                     credit: 4.28,
                     installments: {
-                        '2x': 6.00,
-                        '3x': 7.00,
-                        '4x': 8.00,
-                        '5x': 8.00,
-                        '6x': 9.00,
-                        '7x': 10.00,
-                        '8x': 10.00,
-                        '9x': 11.00,
-                        '10x': 12.00,
-                        '11x': 13.00,
-                        '12x': 14.00,
+                        '2x': 6.00, '3x': 7.00, '4x': 8.00, '5x': 8.00,
+                        '6x': 9.00, '7x': 10.00, '8x': 10.00, '9x': 11.00,
+                        '10x': 12.00, '11x': 13.00, '12x': 14.00,
                     }
                 },
                 hipercard: {
-                    debit: 0, // 0 = Desativado
+                    name: 'Hipercard',
+                    debit: 0, // Desativado
                     credit: 4.52,
                     installments: {
-                        '2x': 5.00,
-                        '3x': 6.00,
-                        '4x': 7.00,
-                        '5x': 8.00,
-                        '6x': 9.00,
-                        '7x': 10.00,
-                        '8x': 11.00,
-                        '9x': 12.00,
-                        '10x': 13.00,
-                        '11x': 14.00,
-                        '12x': 15.00,
+                        '2x': 5.00, '3x': 6.00, '4x': 7.00, '5x': 8.00,
+                        '6x': 9.00, '7x': 10.00, '8x': 11.00, '9x': 12.00,
+                        '10x': 13.00, '11x': 14.00, '12x': 15.00,
                     }
                 }
             };
-            
-            function toggleDebitVisibility(brand) {
-                // Se a taxa de débito for 0, oculta a caixa de débito
+
+            // Funções Auxiliares de Formatação
+            function formatBRL(value) {
+                if (isNaN(value) || value === null || value === undefined) return '0,00';
+                return value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+
+            // Lê o valor numérico em centavos a partir da máscara
+            function getNumericValue() {
+                const digits = initialValueInput.value.replace(/\D/g, '');
+                if (!digits) return 0;
+                return parseInt(digits, 10) / 100;
+            }
+
+            function getSelectedBrand() {
+                const checked = document.querySelector('input[name="cardBrand"]:checked');
+                return checked ? checked.value : 'elo';
+            }
+
+            // Exibir Toast
+            let toastTimeout = null;
+            function showToast(msg) {
+                clearTimeout(toastTimeout);
+                toastMessage.textContent = msg;
+                toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+                toast.classList.add('translate-y-0', 'opacity-100');
+                toastTimeout = setTimeout(() => {
+                    toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+                    toast.classList.remove('translate-y-0', 'opacity-100');
+                }, 3000);
+            }
+
+            function showError(msg) {
+                inputError.querySelector('span').textContent = msg;
+                inputError.classList.remove('hidden');
+                initialValueInput.classList.add('border-red-400', 'focus:ring-red-400');
+            }
+
+            function clearError() {
+                inputError.classList.add('hidden');
+                initialValueInput.classList.remove('border-red-400', 'focus:ring-red-400');
+            }
+
+            // 💡 Motor Financeiro: Repasse Real (Divisor) para Receber Sempre 100%
+            // Preço final a cobrar = baseValue / (1 - taxa)
+            function computeFinancials(baseValue, ratePercent, numInstallments) {
+                const rate = ratePercent / 100;
+                let grossTotal = 0;
+                let installmentValue = 0;
+                let feeAmount = 0;
+                let netReceived = 0;
+
+                if (baseValue <= 0) {
+                    return { grossTotal: 0, installmentValue: 0, feeAmount: 0, netReceived: 0 };
+                }
+
+                if (rate < 1) {
+                    grossTotal = baseValue / (1 - rate);
+                } else {
+                    grossTotal = baseValue;
+                }
+
+                feeAmount = grossTotal - baseValue;
+                netReceived = baseValue;
+                installmentValue = grossTotal / numInstallments;
+
+                return {
+                    grossTotal,
+                    installmentValue,
+                    feeAmount,
+                    netReceived
+                };
+            }
+
+            // Ativa/Desativa opção de débito de forma elegante
+            function updateDebitAvailability(brand) {
                 const debitRate = cardRates[brand].debit;
+                const debitOption = installmentSelect.querySelector('option[value="debit"]');
+
                 if (debitRate === 0) {
                     debitCardContainer.classList.add('hidden');
+                    debitOption.disabled = true;
+                    debitOption.textContent = 'Débito (Não disp.)';
+                    if (installmentSelect.value === 'debit') {
+                        installmentSelect.value = '1x'; // Alterna automaticamente para crédito 1x
+                    }
                 } else {
                     debitCardContainer.classList.remove('hidden');
+                    debitOption.disabled = false;
+                    debitOption.textContent = 'Débito';
                 }
             }
 
+            // Renderiza e atualiza os cálculos na tela
             function calculateRates() {
-                // Replace comma with dot for proper floating-point conversion
-                const inputValue = initialValueInput.value.replace(',', '.');
-                const initialValue = parseFloat(inputValue);
-                const cardBrand = document.querySelector('input[name="cardBrand"]:checked').value;
-                const rates = cardRates[cardBrand];
-
-                if (isNaN(initialValue) || initialValue <= 0) {
-                    // Limpa o campo se valor for inválido, mas não mostra alerta se estiver vazio
-                    parceladoValueInput.value = '';
-                    installmentValueDisplay.value = '';
-                    if (initialValueInput.value !== '') {
-                        const messageBox = document.createElement('div');
-                        messageBox.className = 'fixed inset-0 flex items-center justify-center bg-gray-900 bg-opacity-50 z-50';
-                        messageBox.innerHTML = `
-                            <div class="bg-white p-6 rounded-lg shadow-lg max-w-sm">
-                                <p class="text-center text-lg font-semibold text-gray-800 mb-4">Atenção</p>
-                                <p class="text-center text-gray-600 mb-6">Por favor, insira um valor válido.</p>
-                                <button id="close-modal" class="w-full bg-orange-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-orange-700 transition">OK</button>
-                            </div>
-                        `;
-                        document.body.appendChild(messageBox);
-                        document.getElementById('close-modal').addEventListener('click', () => {
-                            document.body.removeChild(messageBox);
-                        });
-                    }
-                    return;
-                }
-
-                // --- NOVO CÁLCULO: Preço de Venda Parcelado (Soma Simples) ---
+                const initialValue = getNumericValue();
+                const brand = getSelectedBrand();
+                const rates = cardRates[brand];
                 const selectedInstallment = installmentSelect.value;
-                let applicableRate = 0;
-                let numberOfInstallments = 1;
+
+                brandBadge.textContent = rates.name;
+                updateDebitAvailability(brand);
+
+                // Determina taxa e número de parcelas da seleção atual
+                let currentRate = 0;
+                let currentN = 1;
 
                 if (selectedInstallment === 'debit') {
-                    applicableRate = rates.debit;
-                    numberOfInstallments = 1;
+                    currentRate = rates.debit;
+                    currentN = 1;
                 } else if (selectedInstallment === '1x') {
-                    applicableRate = rates.credit;
-                    numberOfInstallments = 1;
+                    currentRate = rates.credit;
+                    currentN = 1;
                 } else {
-                    applicableRate = rates.installments[selectedInstallment];
-                    numberOfInstallments = parseInt(selectedInstallment.replace('x', ''));
+                    currentRate = rates.installments[selectedInstallment] || 0;
+                    currentN = parseInt(selectedInstallment.replace('x', ''), 10) || 1;
                 }
 
-                if (applicableRate > 0) {
-                    // Cálculo de Soma Simples: Valor + (Valor * Taxa)
-                    // Exemplo: 100 + 12% = 112.00
-                    const grossPrice = initialValue * (1 + (applicableRate / 100));
-                    parceladoValueInput.value = `R$ ${grossPrice.toFixed(2).replace('.', ',')}`;
-                    
-                    // Cálculo Valor da Parcela
-                    const valuePerInstallment = grossPrice / numberOfInstallments;
-                    installmentValueDisplay.value = `R$ ${valuePerInstallment.toFixed(2).replace('.', ',')}`;
+                // Cálculo para a parcela selecionada (Sempre garantindo 100% líquido)
+                const currentCalc = computeFinancials(initialValue, currentRate, currentN);
 
-                } else if (applicableRate === 0 && selectedInstallment === 'debit' && rates.debit === 0) {
-                    parceladoValueInput.value = 'Indisponível';
-                    installmentValueDisplay.value = '---';
-                } else {
-                    parceladoValueInput.value = '---';
-                    installmentValueDisplay.value = '---';
-                }
+                // Preenche apenas o número formatado no input (sem duplicar R$)
+                installmentValueDisplay.value = formatBRL(currentCalc.installmentValue);
+                parceladoValueInput.value = formatBRL(currentCalc.grossTotal);
 
+                // Demonstrativo financeiro
+                summaryRate.textContent = `${currentRate.toFixed(2).replace('.', ',')}%`;
+                summaryFee.textContent = `R$ ${formatBRL(currentCalc.feeAmount)}`;
+                summaryNet.textContent = `R$ ${formatBRL(currentCalc.netReceived)} (100%)`;
 
-                // --- Cálculos Originais ---
-                // Cálculo Débito
+                // Atualizar cartões rápidos (Débito e Crédito 1x)
                 if (rates.debit > 0) {
-                    debitRateSpan.textContent = `${rates.debit.toFixed(2).replace('.', ',')}%`;
+                    debitRateSpan.textContent = `Taxa: ${rates.debit.toFixed(2).replace('.', ',')}%`;
+                    if (initialValue > 0) {
+                        const debitCalc = computeFinancials(initialValue, rates.debit, 1);
+                        debitTotalDisplay.textContent = `Total: R$ ${formatBRL(debitCalc.grossTotal)}`;
+                    } else {
+                        debitTotalDisplay.textContent = '--';
+                    }
+                } else {
+                    debitRateSpan.textContent = 'Indisponível';
+                    debitTotalDisplay.textContent = '--';
                 }
 
-                // Cálculo Crédito à Vista
-                creditRateSpan.textContent = `${rates.credit.toFixed(2).replace('.', ',')}%`;
-                
-                // Cálculo Parcelado (Grade à direita)
-                installmentsDiv.innerHTML = '';
-                for (const key in rates.installments) {
-                    const installmentRate = rates.installments[key];
-                    
-                    const installmentCard = document.createElement('div');
-                    installmentCard.className = 'bg-white rounded-lg p-4 shadow-sm border border-gray-200 flex flex-col items-center justify-center';
-                    installmentCard.innerHTML = `
-                        <p class="font-semibold text-gray-800 mb-1">${key}</p>
-                        <p class="text-xs text-gray-500">Taxa: <span class="font-bold text-gray-800 text-base">${installmentRate.toFixed(2).replace('.', ',')}%</span></p>
-                    `;
-                    installmentsDiv.appendChild(installmentCard);
+                creditRateSpan.textContent = `Taxa: ${rates.credit.toFixed(2).replace('.', ',')}%`;
+                if (initialValue > 0) {
+                    const creditCalc = computeFinancials(initialValue, rates.credit, 1);
+                    creditTotalDisplay.textContent = `Total: R$ ${formatBRL(creditCalc.grossTotal)}`;
+                } else {
+                    creditTotalDisplay.textContent = '--';
                 }
 
-                resultsDiv.classList.remove('hidden');
+                // Renderizar Grade da Direita (1x a 12x + Débito)
+                renderInstallmentsGrid(initialValue, rates, selectedInstallment);
             }
 
-            calculateBtn.addEventListener('click', calculateRates);
+            // Constrói os cards da grade à direita com valores reais
+            function renderInstallmentsGrid(initialValue, rates, selectedKey) {
+                installmentsDiv.innerHTML = '';
 
-            clearBtn.addEventListener('click', () => {
-                initialValueInput.value = '';
-                parceladoValueInput.value = '';
-                installmentValueDisplay.value = '';
-                resultsDiv.classList.add('hidden');
+                // Lista de opções a exibir: Débito (se houver), 1x e 2x a 12x
+                const items = [];
+                if (rates.debit > 0) {
+                    items.push({ key: 'debit', label: 'Débito', rate: rates.debit, n: 1 });
+                }
+                items.push({ key: '1x', label: '1x (à vista)', rate: rates.credit, n: 1 });
+                for (const key in rates.installments) {
+                    items.push({
+                        key,
+                        label: key,
+                        rate: rates.installments[key],
+                        n: parseInt(key.replace('x', ''), 10)
+                    });
+                }
+
+                items.forEach(item => {
+                    const isSelected = item.key === selectedKey;
+                    const card = document.createElement('div');
+
+                    const calc = computeFinancials(initialValue, item.rate, item.n);
+
+                    let cardClasses = 'p-3 rounded-xl border transition-all cursor-pointer shadow-sm flex flex-col justify-between text-left ';
+                    if (isSelected) {
+                        cardClasses += 'border-2 border-orange-500 bg-orange-50/90 ring-2 ring-orange-200 shadow-md';
+                    } else {
+                        cardClasses += 'border-[#E5DDD4] bg-white hover:border-orange-400 hover:shadow-md';
+                    }
+                    card.className = cardClasses;
+
+                    let valuesHtml = '';
+                    if (initialValue > 0) {
+                        if (item.n > 1) {
+                            valuesHtml = `
+                                <div class="mt-2 pt-2 border-t border-[#F0EAE1]">
+                                    <p class="text-xs font-semibold text-gray-700 leading-tight">
+                                        ${item.n}x de <span class="text-orange-600 font-bold">R$ ${formatBRL(calc.installmentValue)}</span>
+                                    </p>
+                                    <p class="text-[11px] text-gray-400 mt-0.5">Total: R$ ${formatBRL(calc.grossTotal)}</p>
+                                </div>
+                            `;
+                        } else {
+                            valuesHtml = `
+                                <div class="mt-2 pt-2 border-t border-[#F0EAE1]">
+                                    <p class="text-xs font-semibold text-gray-700 leading-tight">
+                                        Total: <span class="text-orange-600 font-bold">R$ ${formatBRL(calc.grossTotal)}</span>
+                                    </p>
+                                    <p class="text-[11px] text-gray-400 mt-0.5">À vista</p>
+                                </div>
+                            `;
+                        }
+                    } else {
+                        valuesHtml = `
+                            <div class="mt-2 pt-2 border-t border-[#F0EAE1]">
+                                <p class="text-[11px] text-gray-400 italic">Digite um valor</p>
+                            </div>
+                        `;
+                    }
+
+                    card.innerHTML = `
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold text-gray-800 text-sm">${item.label}</span>
+                            <span class="text-[10px] font-semibold text-stone-600 bg-[#EFE9E0] px-1.5 py-0.5 rounded">${item.rate.toFixed(2).replace('.', ',')}%</span>
+                        </div>
+                        ${valuesHtml}
+                    `;
+
+                    // Clique no card seleciona a parcela no select e recalcula
+                    card.addEventListener('click', () => {
+                        installmentSelect.value = item.key;
+                        calculateRates();
+                    });
+
+                    installmentsDiv.appendChild(card);
+                });
+            }
+
+            // Máscara Automática de Moeda (R$ 0,00) em Tempo Real
+            initialValueInput.addEventListener('input', (e) => {
+                const rawDigits = e.target.value.replace(/\D/g, '');
+                if (!rawDigits || parseInt(rawDigits, 10) === 0) {
+                    e.target.value = '';
+                } else {
+                    const cents = parseInt(rawDigits, 10) / 100;
+                    e.target.value = formatBRL(cents);
+                }
+                clearError();
+                calculateRates(); // Cálculo em tempo real
             });
-            
-            // Recalcular ao mudar a bandeira ou o select de parcelas
-            cardBrandRadios.forEach(radio => {
-                radio.addEventListener('change', (e) => {
-                    toggleDebitVisibility(e.target.value);
-                    if (initialValueInput.value) calculateRates();
+
+            // Enter no campo de entrada
+            initialValueInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    calculateBtn.click();
+                }
+            });
+
+            // Botão de ação Calcular
+            calculateBtn.addEventListener('click', () => {
+                const val = getNumericValue();
+                if (val <= 0) {
+                    showError('Por favor, insira um valor válido maior que zero.');
+                    initialValueInput.focus();
+                } else {
+                    clearError();
+                    calculateRates();
+                    showToast('Cálculo atualizado com sucesso!');
+                }
+            });
+
+            // Limpar Campos
+            function resetAll() {
+                initialValueInput.value = '';
+                clearError();
+                installmentValueDisplay.value = '0,00';
+                parceladoValueInput.value = '0,00';
+                calculateRates();
+            }
+
+            clearBtn.addEventListener('click', resetAll);
+            quickClearInput.addEventListener('click', resetAll);
+
+            // Mudança de Bandeira
+            document.querySelectorAll('input[name="cardBrand"]').forEach(radio => {
+                radio.addEventListener('change', () => {
+                    calculateRates();
                 });
             });
 
+            // Mudança no Select de Parcelas
             installmentSelect.addEventListener('change', () => {
-                 if (initialValueInput.value) calculateRates();
+                calculateRates();
             });
 
-            // Initial check on page load
-            const initialBrand = document.querySelector('input[name="cardBrand"]:checked').value;
-            toggleDebitVisibility(initialBrand);
+            // Copiar Orçamento Formatado para WhatsApp
+            copyWhatsappBtn.addEventListener('click', () => {
+                const baseValue = getNumericValue();
+                if (baseValue <= 0) {
+                    showError('Digite um valor antes de copiar o orçamento.');
+                    initialValueInput.focus();
+                    return;
+                }
+
+                const brand = getSelectedBrand();
+                const brandData = cardRates[brand];
+                const selectedInstallment = installmentSelect.value;
+
+                let rate = 0;
+                let n = 1;
+                let label = '';
+
+                if (selectedInstallment === 'debit') {
+                    rate = brandData.debit;
+                    n = 1;
+                    label = 'Débito';
+                } else if (selectedInstallment === '1x') {
+                    rate = brandData.credit;
+                    n = 1;
+                    label = 'Crédito à Vista (1x)';
+                } else {
+                    rate = brandData.installments[selectedInstallment] || 0;
+                    n = parseInt(selectedInstallment.replace('x', ''), 10) || 1;
+                    label = `${selectedInstallment} no Cartão`;
+                }
+
+                const calc = computeFinancials(baseValue, rate, n);
+
+                let text = `🛒 *Orçamento de Pagamento*\n`;
+                text += `💰 *Valor à Vista:* R$ ${formatBRL(baseValue)}\n`;
+                text += `💳 *Bandeira:* ${brandData.name}\n`;
+                text += `📌 *Condição:* ${label}\n`;
+                if (n > 1) {
+                    text += `🔢 *Parcelas:* ${n}x de R$ ${formatBRL(calc.installmentValue)}\n`;
+                }
+                text += `💵 *Total a Pagar:* R$ ${formatBRL(calc.grossTotal)}\n`;
+                text += `ℹ️ *Taxa Aplicada:* ${rate.toFixed(2).replace('.', ',')}%\n\n`;
+                text += `_Simulação gerada na Calculadora de Taxas_`;
+
+                // Copiar para clipboard com suporte amplo
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(text).then(() => {
+                        showToast('Orçamento copiado! Pronto para colar no WhatsApp.');
+                    }).catch(() => {
+                        fallbackCopyText(text);
+                    });
+                } else {
+                    fallbackCopyText(text);
+                }
+            });
+
+            function fallbackCopyText(text) {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('Orçamento copiado! Pronto para colar no WhatsApp.');
+                } catch (err) {
+                    alert('Não foi possível copiar automaticamente. Selecione e copie manualmente.');
+                }
+                document.body.removeChild(textarea);
+            }
+
+            // Inicialização na carga da página
+            calculateRates();
         });
     </script>
 </body>
