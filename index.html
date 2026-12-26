@@ -3,714 +3,2228 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Simule o valor exato com repasse ou absorção de taxas de cartão para Elo, Mastercard, Visa, American Express e Hipercard.">
+    <meta name="theme-color" content="#f2ece3">
+    <meta property="og:title" content="Calculadora de Taxas de Cartão">
+    <meta property="og:description" content="Simule repasse ou absorção de taxas de cartão em tempo real e copie o orçamento pronto para o WhatsApp.">
+    <meta property="og:type" content="website">
     <title>Calculadora de Taxas de Cartão</title>
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        :root {
+            --bg-base: #f2ece3;
+            --bg-grid: rgba(114, 92, 70, 0.06);
+            --surface: #fcfbf8;
+            --surface-soft: #f4efe8;
+            --surface-card: #ffffff;
+            --surface-card-hover: #fffaf5;
+            --surface-hero-1: #272320;
+            --surface-hero-2: #171412;
+
+            --ink-primary: #1c1917;
+            --ink-secondary: #57534e;
+            --ink-muted: #706962;
+            --ink-on-dark: #faf8f5;
+            --ink-on-dark-muted: #bdb6ae;
+
+            --line-subtle: rgba(28, 25, 23, 0.08);
+            --line-strong: rgba(28, 25, 23, 0.14);
+            --line-hero: rgba(255, 255, 255, 0.09);
+
+            --brand-50: #fff7ed;
+            --brand-100: #ffedd5;
+            --brand-200: #fed7aa;
+            --brand-500: #f97316;
+            --brand-600: #ea580c;
+            --brand-700: #c2410c;
+            --brand-ring: rgba(234, 88, 12, 0.18);
+
+            --success-600: #059669;
+            --success-700: #047857;
+            --success-on-dark: #34d399;
+
+            --danger-600: #dc2626;
+            --danger-bg: #fef2f2;
+            --danger-on-dark: #fca5a5;
+
+            --radius-xl: 24px;
+            --radius-lg: 18px;
+            --radius-md: 14px;
+            --radius-sm: 10px;
+            --radius-pill: 999px;
+
+            --shadow-shell:
+                0 32px 72px -24px rgba(48, 36, 26, 0.22),
+                0 12px 28px -12px rgba(48, 36, 26, 0.10),
+                0 1px 0 rgba(255, 255, 255, 0.9) inset;
+            --shadow-card: 0 1px 2px rgba(28, 25, 23, 0.05), 0 4px 12px -6px rgba(28, 25, 23, 0.06);
+            --shadow-card-hover: 0 6px 18px -8px rgba(28, 25, 23, 0.14);
+            --shadow-hero: 0 22px 40px -20px rgba(20, 16, 13, 0.65);
+            --shadow-btn-primary: 0 10px 20px -10px rgba(5, 150, 105, 0.55);
+
+            --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+        }
+
         body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f3eee8;
+            font-family: var(--font-sans);
+            background-color: var(--bg-base);
+            color: var(--ink-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 16px 28px;
+            position: relative;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
         }
-        .bg-blur-layer {
+
+        /* Fundo leve em CSS puro: papel milimetrado sutil + luz quente */
+        .page-bg {
             position: fixed;
             inset: 0;
-            background-image: url('background.jpg');
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            filter: blur(10px);
-            transform: scale(1.06);
-            z-index: -2;
-        }
-        .bg-overlay-layer {
-            position: fixed;
-            inset: 0;
-            background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.25) 0%, rgba(63, 51, 54, 0.25) 100%);
             z-index: -1;
             pointer-events: none;
+            background-color: var(--bg-base);
+            background-image:
+                radial-gradient(ellipse 65% 55% at 12% 10%, rgba(251, 146, 60, 0.16), transparent 62%),
+                radial-gradient(ellipse 55% 50% at 90% 92%, rgba(217, 119, 6, 0.11), transparent 60%),
+                radial-gradient(ellipse 60% 45% at 75% 12%, rgba(255, 255, 255, 0.55), transparent 60%),
+                linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
+            background-size: auto, auto, auto, 28px 28px, 28px 28px;
+        }
+
+        .page-bg::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 50% 45%, transparent 48%, rgba(72, 54, 40, 0.08) 100%);
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .tabular {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Shell principal */
+        .app-shell {
+            width: 100%;
+            max-width: 1160px;
+            background: var(--surface);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            outline: 1px solid rgba(114, 92, 70, 0.12);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-shell);
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            animation: shellEnter 0.45s var(--ease-out) both;
+        }
+
+        @keyframes shellEnter {
+            from {
+                transform: translateY(6px);
+            }
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        /* Coluna Esquerda */
+        .left-pane {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            min-width: 0;
+        }
+
+        /* Cabeçalho */
+        .app-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand-mark-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .app-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            background: linear-gradient(145deg, #fb923c 0%, #ea580c 100%);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 8px 18px -8px rgba(234, 88, 12, 0.65), 0 1px 0 rgba(255, 255, 255, 0.35) inset;
+        }
+
+        .app-title {
+            margin: 0;
+            font-size: clamp(1.28rem, 2.5vw, 1.55rem);
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            line-height: 1.15;
+            color: var(--ink-primary);
+        }
+
+        .app-subtitle {
+            margin: 3px 0 0;
+            font-size: 0.84rem;
+            color: var(--ink-secondary);
+            line-height: 1.35;
+        }
+
+        /* Segmented Control (Repassar / Absorver) */
+        .mode-switch {
+            position: relative;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: var(--surface-soft);
+            padding: 4px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--line-subtle);
+            gap: 4px;
+        }
+
+        .mode-btn {
+            appearance: none;
+            border: 0;
+            background: transparent;
+            color: var(--ink-secondary);
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 9px 10px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: background-color 0.18s var(--ease-out), color 0.18s var(--ease-out), box-shadow 0.18s var(--ease-out);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .mode-btn:hover {
+            color: var(--ink-primary);
+        }
+
+        .mode-btn[aria-pressed="true"] {
+            background: var(--surface-card);
+            color: var(--ink-primary);
+            box-shadow: 0 2px 8px -2px rgba(28, 25, 23, 0.12), 0 0 0 1px rgba(28, 25, 23, 0.04);
+        }
+
+        .mode-btn:focus-visible {
+            outline: 2px solid var(--brand-600);
+            outline-offset: 2px;
+        }
+
+        /* Seção de Valor */
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .field-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .field-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--ink-secondary);
+            letter-spacing: -0.005em;
+        }
+
+        .section-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--ink-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .text-btn {
+            appearance: none;
+            background: transparent;
+            border: 0;
+            padding: 2px 4px;
+            margin: -2px -4px;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--brand-600);
+            cursor: pointer;
+            transition: color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .text-btn:hover {
+            color: var(--brand-700);
+            background: var(--brand-50);
+        }
+
+        .text-btn:focus-visible {
+            outline: 2px solid var(--brand-600);
+            outline-offset: 2px;
+        }
+
+        .money-input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+            background: var(--surface-card);
+            border: 1.5px solid var(--line-strong);
+            border-radius: var(--radius-md);
+            transition: border-color 0.18s var(--ease-out), box-shadow 0.18s var(--ease-out);
+            box-shadow: var(--shadow-card);
+        }
+
+        .money-input-wrap:focus-within {
+            border-color: var(--brand-600);
+            box-shadow: 0 0 0 4px var(--brand-ring);
+        }
+
+        .money-input-wrap.is-error {
+            border-color: var(--danger-600);
+            box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.12);
+        }
+
+        .money-prefix {
+            padding-left: 16px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--ink-muted);
+            user-select: none;
+            pointer-events: none;
+        }
+
+        .money-input {
+            width: 100%;
+            border: 0;
+            background: transparent;
+            padding: 15px 16px 15px 8px;
+            font-family: inherit;
+            font-size: clamp(1.3rem, 3vw, 1.55rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--ink-primary);
+            outline: none;
+            min-width: 0;
+        }
+
+        .money-input::placeholder {
+            color: #a8a29e;
+            font-weight: 600;
+        }
+
+        .input-error {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            margin: 0;
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--danger-600);
+        }
+
+        .input-error.is-visible {
+            display: flex;
+        }
+
+        /* Seletor de Bandeiras */
+        .brands-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .brand-option {
+            cursor: pointer;
+            display: block;
+            min-width: 0;
+        }
+
+        .brand-card {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 70px;
+            padding: 8px 4px;
+            border-radius: var(--radius-md);
+            background: var(--surface-card);
+            border: 1.5px solid var(--line-subtle);
+            box-shadow: var(--shadow-card);
+            transition: border-color 0.18s var(--ease-out), background-color 0.18s var(--ease-out), transform 0.18s var(--ease-out), box-shadow 0.18s var(--ease-out);
+            user-select: none;
+        }
+
+        .brand-option:hover .brand-card {
+            border-color: var(--brand-200);
+            background: var(--surface-card-hover);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-card-hover);
+        }
+
+        .brand-card::after {
+            content: '';
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--brand-600);
+            transform: scale(0);
+            opacity: 0;
+            transition: transform 0.18s var(--ease-out), opacity 0.18s var(--ease-out);
+        }
+
+        .brand-logo {
+            height: 22px;
+            width: auto;
+            max-width: 48px;
+            display: block;
+            transition: transform 0.18s var(--ease-out);
+        }
+
+        .brand-option:hover .brand-logo {
+            transform: scale(1.05);
+        }
+
+        .brand-name {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--ink-secondary);
+            line-height: 1;
+            transition: color 0.18s var(--ease-out);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .brand-input:checked + .brand-card {
+            border-color: var(--brand-600);
+            background: var(--brand-50);
+            box-shadow: 0 0 0 3px var(--brand-ring), var(--shadow-card);
+        }
+
+        .brand-input:checked + .brand-card::after {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        .brand-input:checked + .brand-card .brand-name {
+            color: var(--brand-700);
+            font-weight: 700;
+        }
+
+        .brand-input:focus-visible + .brand-card {
+            outline: 2px solid var(--brand-600);
+            outline-offset: 2px;
+        }
+
+        /* Visor Escuro de Resultado (Estilo Maquininha) */
+        .hero-result {
+            position: relative;
+            background:
+                radial-gradient(ellipse 80% 70% at 95% 0%, rgba(249, 115, 22, 0.22), transparent 60%),
+                linear-gradient(155deg, var(--surface-hero-1) 0%, var(--surface-hero-2) 100%);
+            color: var(--ink-on-dark);
+            border-radius: var(--radius-lg);
+            padding: 18px 18px 16px;
+            box-shadow: var(--shadow-hero);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .hero-result.is-pulse {
+            animation: heroPulse 0.36s var(--ease-out);
+        }
+
+        @keyframes heroPulse {
+            0% { transform: scale(1); }
+            40% { transform: scale(1.012); }
+            100% { transform: scale(1); }
+        }
+
+        .hero-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .hero-label-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hero-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: var(--ink-on-dark-muted);
+        }
+
+        .hero-badge {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 3px 7px;
+            border-radius: 6px;
+            background: var(--brand-600);
+            color: #fff;
+        }
+
+        .hero-select-wrap {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .hero-select {
+            appearance: none;
+            background: rgba(255, 255, 255, 0.09);
+            border: 1px solid var(--line-hero);
+            color: var(--ink-on-dark);
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 6px 28px 6px 10px;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .hero-select:hover {
+            background: rgba(255, 255, 255, 0.14);
+        }
+
+        .hero-select:focus-visible {
+            outline: 2px solid var(--brand-500);
+            outline-offset: 2px;
+        }
+
+        .hero-select option {
+            background: #1c1917;
+            color: #faf8f5;
+        }
+
+        .hero-select-chevron {
+            position: absolute;
+            right: 8px;
+            pointer-events: none;
+            color: var(--ink-on-dark-muted);
+        }
+
+        .hero-main {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .hero-value-col {
+            min-width: 0;
+        }
+
+        .hero-amount {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            line-height: 1.05;
+        }
+
+        .hero-currency {
+            font-size: clamp(1.05rem, 2.2vw, 1.25rem);
+            font-weight: 700;
+            color: #fb923c;
+        }
+
+        .hero-number {
+            font-size: clamp(1.85rem, 4.8vw, 2.55rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: #ffffff;
+            word-break: break-word;
+        }
+
+        .hero-installment {
+            margin: 6px 0 0;
+            font-size: 0.88rem;
+            font-weight: 500;
+            color: #e7e1d9;
+        }
+
+        .hero-installment strong {
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .hero-note {
+            margin: 4px 0 0;
+            font-size: 0.72rem;
+            color: #fdba74;
+            min-height: 0;
+        }
+
+        .copy-value-btn {
+            appearance: none;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #fff;
+            font-family: inherit;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 8px 11px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+            transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+        }
+
+        .copy-value-btn:hover {
+            background: rgba(255, 255, 255, 0.18);
+            border-color: rgba(255, 255, 255, 0.26);
+        }
+
+        .copy-value-btn:active {
+            transform: scale(0.97);
+        }
+
+        .copy-value-btn.is-copied {
+            background: rgba(16, 185, 129, 0.22);
+            border-color: rgba(52, 211, 153, 0.5);
+            color: #a7f3d0;
+        }
+
+        .copy-value-btn:focus-visible {
+            outline: 2px solid var(--brand-500);
+            outline-offset: 2px;
+        }
+
+        .hero-fee-highlight {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 13px;
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.22) 0%, rgba(225, 29, 72, 0.14) 100%);
+            border: 1px solid rgba(251, 113, 133, 0.42);
+            border-left: 4px solid #fb7185;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        .hero-fee-left {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+        }
+
+        .hero-fee-heading {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .hero-fee-title {
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: #fda4af;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .hero-fee-tag {
+            font-size: 0.62rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 2px 6px;
+            border-radius: 5px;
+            background: rgba(251, 113, 133, 0.22);
+            color: #ffe4e6;
+            border: 1px solid rgba(251, 113, 133, 0.35);
+        }
+
+        .hero-fee-amount {
+            font-size: clamp(1.22rem, 3vw, 1.48rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #fff1f2;
+            line-height: 1.1;
+        }
+
+        .hero-fee-rate-pill {
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: #ffffff;
+            background: #e11d48;
+            padding: 6px 11px;
+            border-radius: 9px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            box-shadow: 0 6px 16px -8px rgba(225, 29, 72, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .hero-meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--line-hero);
+            flex-wrap: wrap;
+        }
+
+        .hero-stat {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .hero-stat-label {
+            font-size: 0.72rem;
+            font-weight: 500;
+            color: var(--ink-on-dark-muted);
+            white-space: nowrap;
+        }
+
+        .hero-stat-val {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: #faf8f5;
+            white-space: nowrap;
+        }
+
+        .hero-stat-val.is-net {
+            color: var(--success-on-dark);
+        }
+
+        .hero-stat-val.is-markup {
+            color: #fdba74;
+        }
+
+        /* Botões de Ação */
+        .actions-row {
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 10px;
+        }
+
+        .btn {
+            appearance: none;
+            border: 0;
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 700;
+            padding: 13px 16px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: transform 0.15s var(--ease-out), background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .btn:active {
+            transform: scale(0.985);
+        }
+
+        .btn:focus-visible {
+            outline: 2px solid var(--brand-600);
+            outline-offset: 2px;
+        }
+
+        .btn-whatsapp {
+            background: var(--success-600);
+            color: #fff;
+            box-shadow: var(--shadow-btn-primary);
+        }
+
+        .btn-whatsapp:hover {
+            background: var(--success-700);
+        }
+
+        .btn-whatsapp.is-copied {
+            background: #065f46;
+        }
+
+        .btn-secondary {
+            background: var(--surface-soft);
+            color: var(--ink-primary);
+            border: 1px solid var(--line-strong);
+        }
+
+        .btn-secondary:hover {
+            background: #ebe4da;
+        }
+
+        .btn-secondary.is-copied {
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+            color: var(--success-700);
+        }
+
+        /* Rodapé discreto da coluna esquerda */
+        .pane-footer {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding-top: 2px;
+            font-size: 0.75rem;
+            color: var(--ink-muted);
+            text-align: center;
+        }
+
+        /* Coluna Direita: Grade de Parcelamento */
+        .right-pane {
+            background: var(--surface-soft);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            min-width: 0;
+            border: 1px solid var(--line-subtle);
+        }
+
+        .right-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .right-title {
+            margin: 0;
+            font-size: 1.02rem;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+            color: var(--ink-primary);
+        }
+
+        .right-subtitle {
+            margin: 2px 0 0;
+            font-size: 0.78rem;
+            color: var(--ink-secondary);
+        }
+
+        .brand-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: var(--surface-card);
+            border: 1px solid var(--line-subtle);
+            border-radius: var(--radius-pill);
+            padding: 5px 11px 5px 9px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--ink-primary);
+            box-shadow: var(--shadow-card);
+            flex-shrink: 0;
+        }
+
+        .brand-pill .brand-logo {
+            height: 14px;
+            max-width: 30px;
+        }
+
+        .grid-section {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .grid-sight {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .grid-sight.is-single {
+            grid-template-columns: 1fr;
+        }
+
+        .grid-installments {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .rate-card-summary {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px dashed rgba(114, 92, 70, 0.22);
+            border-radius: var(--radius-md);
+            padding: 11px 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 4px;
+            text-align: left;
+            color: var(--ink-secondary);
+            min-width: 0;
+        }
+
+        .rate-card-summary-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--ink-muted);
+        }
+
+        .rate-card-summary-val {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--ink-primary);
+            white-space: nowrap;
+        }
+
+        .rate-card-summary-sub {
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: var(--ink-muted);
+        }
+
+        .rate-card {
+            appearance: none;
+            text-align: left;
+            font-family: inherit;
+            width: 100%;
+            background: var(--surface-card);
+            border: 1.5px solid var(--line-subtle);
+            border-radius: var(--radius-md);
+            padding: 11px 12px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 8px;
+            box-shadow: var(--shadow-card);
+            transition: border-color 0.16s var(--ease-out), background-color 0.16s var(--ease-out), transform 0.16s var(--ease-out), box-shadow 0.16s var(--ease-out);
+            min-width: 0;
+        }
+
+        .rate-card:hover {
+            border-color: var(--brand-200);
+            background: var(--surface-card-hover);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-card-hover);
+        }
+
+        .rate-card:focus-visible {
+            outline: 2px solid var(--brand-600);
+            outline-offset: 2px;
+        }
+
+        .rate-card[aria-pressed="true"] {
+            border-color: var(--brand-600);
+            background: var(--brand-50);
+            box-shadow: 0 0 0 3px var(--brand-ring), var(--shadow-card);
+        }
+
+        .rate-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .rate-card-label {
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: var(--ink-primary);
+            white-space: nowrap;
+        }
+
+        .rate-card-badge {
+            font-size: 0.64rem;
+            font-weight: 700;
+            color: var(--ink-secondary);
+            background: var(--surface-soft);
+            padding: 2px 5px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        .rate-card[aria-pressed="true"] .rate-card-badge {
+            background: var(--brand-100);
+            color: var(--brand-700);
+        }
+
+        .rate-card-body {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding-top: 7px;
+            border-top: 1px solid rgba(28, 25, 23, 0.06);
+        }
+
+        .rate-card-primary {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--ink-primary);
+            line-height: 1.25;
+            overflow-wrap: anywhere;
+        }
+
+        .rate-card-primary .accent {
+            color: var(--brand-700);
+        }
+
+        .rate-card-primary.is-net .accent {
+            color: var(--success-700);
+        }
+
+        .rate-card-secondary {
+            font-size: 0.72rem;
+            font-weight: 500;
+            color: var(--ink-muted);
+            line-height: 1.25;
+            overflow-wrap: anywhere;
+        }
+
+        .rate-card-primary.is-empty {
+            color: var(--ink-muted);
+            font-weight: 600;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 60;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            background: #1c1917;
+            color: #faf8f5;
+            font-size: 0.83rem;
+            font-weight: 500;
+            padding: 12px 16px;
+            border-radius: 13px;
+            box-shadow: 0 18px 36px -14px rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transform: translateY(16px);
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.25s var(--ease-out), opacity 0.25s var(--ease-out);
+            max-width: calc(100vw - 32px);
+        }
+
+        .toast.is-visible {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast-icon {
+            flex-shrink: 0;
+            color: var(--success-on-dark);
+        }
+
+        .toast.is-error .toast-icon {
+            color: var(--danger-on-dark);
+        }
+
+        /* Responsividade */
+        @media (min-width: 520px) {
+            body {
+                padding: 28px 24px;
+            }
+            .app-shell {
+                padding: 26px;
+            }
+            .grid-installments {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+            .brand-card {
+                height: 76px;
+                padding: 10px 6px;
+            }
+            .brand-logo {
+                height: 24px;
+                max-width: 58px;
+            }
+            .brand-name {
+                font-size: 0.74rem;
+            }
+        }
+
+        @media (min-width: 980px) {
+            .app-shell {
+                grid-template-columns: minmax(390px, 0.94fr) minmax(0, 1.06fr);
+                padding: 30px;
+                gap: 28px;
+                align-items: stretch;
+            }
+            .left-pane {
+                justify-content: space-between;
+            }
+            .right-pane {
+                padding: 22px;
+                justify-content: flex-start;
+            }
+            .grid-section-grow {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+            }
+            .grid-installments {
+                flex: 1;
+                gap: 10px;
+            }
+            .grid-sight {
+                gap: 10px;
+            }
+            .rate-card,
+            .rate-card-summary {
+                padding: 13px 14px;
+            }
+        }
+
+        @media (max-width: 440px) {
+            .app-shell {
+                padding: 16px;
+                border-radius: 20px;
+                gap: 16px;
+            }
+            .brands-grid {
+                gap: 6px;
+            }
+            .brand-card {
+                height: 66px;
+                padding: 6px 2px;
+                border-radius: 12px;
+            }
+            .brand-logo {
+                height: 19px;
+                max-width: 42px;
+            }
+            .brand-name {
+                font-size: 0.65rem;
+            }
+            .brand-card::after {
+                top: 4px;
+                right: 4px;
+                width: 6px;
+                height: 6px;
+            }
+            .hero-main {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .copy-value-btn {
+                align-self: flex-start;
+            }
+            .hero-fee-highlight {
+                padding: 11px 12px;
+                gap: 8px;
+            }
+            .hero-fee-rate-pill {
+                font-size: 0.84rem;
+                padding: 5px 9px;
+            }
+            .hero-stat-val {
+                font-size: 0.8rem;
+            }
+            .right-header {
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 8px;
+            }
+            .actions-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
         }
     </style>
 </head>
-<body class="flex items-center justify-center min-h-screen p-3 sm:p-6 relative overflow-x-hidden">
+<body>
 
-    <!-- Camadas de fundo com efeito blur e vinheta quente -->
-    <div class="bg-blur-layer"></div>
-    <div class="bg-overlay-layer"></div>
+    <div class="page-bg" aria-hidden="true"></div>
 
-    <div class="bg-[#FAF8F5] border border-[#E8DEC8]/80 rounded-2xl shadow-[0_25px_60px_-15px_rgba(63,51,54,0.3)] p-5 sm:p-8 w-full max-w-6xl flex flex-col lg:flex-row gap-8 transition-all duration-300">
-        
-        <!-- Coluna Esquerda: Formulário e Controles -->
-        <div class="lg:w-1/2 w-full flex flex-col justify-between">
-            <div>
-                <!-- Cabeçalho -->
-                <div class="text-center lg:text-left mb-6">
-                    <h1 class="text-2xl sm:text-3xl font-bold text-gray-800 mb-1">Calculadora de Taxas</h1>
-                    <p class="text-gray-500 text-sm">Simule o valor final com repasse de taxas para receber 100% líquido.</p>
+    <!-- Definições vetoriais das bandeiras (fundo transparente, nitidez total) -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <defs>
+            <clipPath id="mc-left-clip">
+                <circle cx="28" cy="24" r="19"/>
+            </clipPath>
+
+            <!-- Elo -->
+            <symbol id="logo-elo" viewBox="0 0 108 40">
+                <g fill="none" stroke-width="6.5" stroke-linecap="butt">
+                    <path d="M 19.5 7 A 13 13 0 0 1 32.3 15.8" stroke="#FFCB05"/>
+                    <path d="M 31.2 26.8 A 13 13 0 0 1 13.7 31.4" stroke="#EF4123"/>
+                    <path d="M 9.1 27.1 A 13 13 0 0 1 15.2 7.9" stroke="#00A4E0"/>
+                </g>
+                <g fill="#1C1917">
+                    <!-- e -->
+                    <path d="M 41.2 23.4 C 40.9 16.5 46.1 11.4 53.0 11.4 C 58.6 11.4 63.0 15.0 64.1 20.1 L 47.4 25.0 C 48.6 26.7 50.8 27.5 53.2 27.5 C 55.6 27.5 57.6 26.6 58.9 25.0 L 63.0 28.4 C 60.6 31.3 57.1 32.9 53.0 32.9 C 46.6 32.9 41.6 28.9 41.2 23.4 Z M 46.7 20.3 L 57.5 17.2 C 56.4 16.0 54.7 15.4 52.8 15.4 C 49.6 15.4 47.1 17.4 46.7 20.3 Z"/>
+                    <!-- l -->
+                    <rect x="68.5" y="7.5" width="5.8" height="24.5" rx="1.2"/>
+                    <!-- o -->
+                    <path d="M 79.0 22.1 C 79.0 15.8 83.8 11.4 90.2 11.4 C 96.6 11.4 101.4 15.8 101.4 22.1 C 101.4 28.5 96.6 32.9 90.2 32.9 C 83.8 32.9 79.0 28.5 79.0 22.1 Z M 84.8 22.1 C 84.8 25.4 87.0 27.7 90.2 27.7 C 93.4 27.7 95.6 25.4 95.6 22.1 C 95.6 18.8 93.4 16.6 90.2 16.6 C 87.0 16.6 84.8 18.8 84.8 22.1 Z"/>
+                </g>
+            </symbol>
+
+            <!-- Mastercard -->
+            <symbol id="logo-mastercard" viewBox="0 0 80 48">
+                <circle cx="28" cy="24" r="19" fill="#EB001B"/>
+                <circle cx="52" cy="24" r="19" fill="#F79E1B"/>
+                <circle cx="52" cy="24" r="19" fill="#FF5F00" clip-path="url(#mc-left-clip)"/>
+            </symbol>
+
+            <!-- Visa (moderno 2021+) -->
+            <symbol id="logo-visa" viewBox="0 0 92 32">
+                <g fill="#1434CB" transform="translate(2, 0)">
+                    <path d="M 13.8 5.2 L 4.3 5.2 L 4.2 5.7 C 11.6 7.5 16.5 12.1 18.5 16.8 L 16.5 7.1 C 16.1 5.7 15.1 5.3 13.8 5.2 Z"/>
+                    <path d="M 25.0 5.2 L 19.1 19.9 L 18.5 16.8 C 17.4 13.2 14.0 9.3 10.3 7.3 L 15.6 26.8 L 22.0 26.8 L 31.4 5.2 Z"/>
+                    <path d="M 41.3 5.2 L 34.9 26.8 L 29.0 26.8 L 35.4 5.2 Z"/>
+                    <path d="M 62.6 5.8 C 61.3 5.3 59.3 4.6 56.8 4.6 C 50.4 4.6 45.8 7.8 45.7 12.3 C 45.7 15.6 48.8 17.4 51.2 18.5 C 53.6 19.6 54.4 20.3 54.4 21.3 C 54.4 22.8 52.5 23.5 50.7 23.5 C 48.2 23.5 46.9 23.1 44.9 22.2 L 44.1 21.8 L 43.2 26.7 C 44.7 27.3 47.4 27.9 50.2 27.9 C 57.0 27.9 61.4 24.8 61.5 20.0 C 61.5 17.3 59.8 15.3 56.1 13.6 C 53.9 12.5 52.5 11.8 52.5 10.7 C 52.5 9.7 53.7 8.7 56.1 8.7 C 58.2 8.7 59.7 9.1 60.8 9.6 L 61.4 9.9 Z"/>
+                    <path d="M 78.2 5.2 L 73.5 5.2 C 72.0 5.2 70.9 5.6 70.2 7.1 L 61.0 26.8 L 67.3 26.8 L 68.6 23.4 L 76.2 23.4 L 76.9 26.8 L 82.4 26.8 Z M 70.2 18.9 L 73.4 10.4 L 75.2 18.9 Z"/>
+                </g>
+            </symbol>
+
+            <!-- American Express -->
+            <symbol id="logo-amex" viewBox="0 0 88 38">
+                <rect x="2" y="2" width="84" height="34" rx="6" fill="#016FD0"/>
+                <rect x="5" y="5" width="78" height="28" rx="4" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1"/>
+                <text x="44" y="24.2" text-anchor="middle" fill="#FFFFFF" font-family="Inter, system-ui, -apple-system, sans-serif" font-weight="800" font-size="16.5" letter-spacing="1.1">AMEX</text>
+            </symbol>
+
+            <!-- Hipercard -->
+            <symbol id="logo-hipercard" viewBox="0 0 112 38">
+                <path d="M 16 4 Q 17 2 20 2 L 104 2 Q 108 2 106.8 6 L 96.8 32 Q 95.8 36 92 36 L 8 36 Q 4 36 5.2 32 Z" fill="#B3131B"/>
+                <text x="56" y="24.5" text-anchor="middle" fill="#FFFFFF" font-family="Inter, system-ui, -apple-system, sans-serif" font-weight="700" font-style="italic" font-size="17" letter-spacing="-0.3">Hipercard</text>
+            </symbol>
+        </defs>
+    </svg>
+
+    <main class="app-shell">
+        <!-- Coluna Esquerda: Controles e Visor Principal -->
+        <section class="left-pane" aria-label="Configuração da simulação">
+            <header class="app-header">
+                <div class="brand-mark-wrap">
+                    <div class="app-icon" aria-hidden="true">
+                        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <rect x="2" y="5" width="20" height="14" rx="3"/>
+                            <path d="M2 10h20" stroke-linecap="round"/>
+                            <path d="M6 15h4" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="app-title">Calculadora de Taxas</h1>
+                        <p class="app-subtitle" id="modeSubtitle">Repasse de taxas para receber 100% líquido.</p>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Alternador Repassar / Absorver -->
+            <div class="mode-switch" role="group" aria-label="Modo de cálculo">
+                <button type="button" class="mode-btn" data-mode="pass" aria-pressed="true">
+                    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/>
+                    </svg>
+                    <span>Repassar taxa</span>
+                </button>
+                <button type="button" class="mode-btn" data-mode="absorb" aria-pressed="false">
+                    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 7L7 17M15 17H7V9"/>
+                    </svg>
+                    <span>Absorver taxa</span>
+                </button>
+            </div>
+
+            <!-- Valor -->
+            <div class="field-group">
+                <div class="field-header">
+                    <label for="initialValue" class="field-label" id="initialValueLabel">Preço à vista (líquido a receber)</label>
+                    <button type="button" class="text-btn" id="quickClearInput">Limpar</button>
+                </div>
+                <div class="money-input-wrap" id="moneyInputWrap">
+                    <span class="money-prefix" aria-hidden="true">R$</span>
+                    <input
+                        type="text"
+                        id="initialValue"
+                        class="money-input tabular"
+                        inputmode="numeric"
+                        autocomplete="off"
+                        placeholder="0,00"
+                        aria-describedby="inputError"
+                    >
+                </div>
+                <p id="inputError" class="input-error" role="alert">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path stroke-linecap="round" d="M12 8v4m0 4h.01"/>
+                    </svg>
+                    <span>Por favor, insira um valor válido maior que zero.</span>
+                </p>
+            </div>
+
+            <!-- Bandeiras -->
+            <fieldset class="field-group" style="border:0;margin:0;padding:0;">
+                <legend class="section-label" style="margin-bottom:8px;">Selecione a bandeira</legend>
+                <div class="brands-grid" id="brandCardsContainer">
+                    <label class="brand-option">
+                        <input type="radio" id="elo" name="cardBrand" value="elo" checked class="brand-input sr-only">
+                        <span class="brand-card">
+                            <svg class="brand-logo" viewBox="0 0 108 40" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><use href="#logo-elo"/></svg>
+                            <span class="brand-name">Elo</span>
+                        </span>
+                    </label>
+                    <label class="brand-option">
+                        <input type="radio" id="mastercard" name="cardBrand" value="mastercard" class="brand-input sr-only">
+                        <span class="brand-card">
+                            <svg class="brand-logo" viewBox="0 0 80 48" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><use href="#logo-mastercard"/></svg>
+                            <span class="brand-name">Master</span>
+                        </span>
+                    </label>
+                    <label class="brand-option">
+                        <input type="radio" id="visa" name="cardBrand" value="visa" class="brand-input sr-only">
+                        <span class="brand-card">
+                            <svg class="brand-logo" viewBox="0 0 92 32" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><use href="#logo-visa"/></svg>
+                            <span class="brand-name">Visa</span>
+                        </span>
+                    </label>
+                    <label class="brand-option">
+                        <input type="radio" id="americanExpress" name="cardBrand" value="americanExpress" class="brand-input sr-only">
+                        <span class="brand-card">
+                            <svg class="brand-logo" viewBox="0 0 88 38" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><use href="#logo-amex"/></svg>
+                            <span class="brand-name">Amex</span>
+                        </span>
+                    </label>
+                    <label class="brand-option">
+                        <input type="radio" id="hipercard" name="cardBrand" value="hipercard" class="brand-input sr-only">
+                        <span class="brand-card">
+                            <svg class="brand-logo" viewBox="0 0 112 38" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><use href="#logo-hipercard"/></svg>
+                            <span class="brand-name">Hiper</span>
+                        </span>
+                    </label>
+                </div>
+            </fieldset>
+
+            <!-- Visor Escuro de Resultado -->
+            <div class="hero-result" id="heroResult" aria-live="polite">
+                <div class="hero-top">
+                    <div class="hero-label-group">
+                        <span class="hero-label" id="heroLabel">Total a cobrar</span>
+                        <span class="hero-badge" id="heroBadge">Na máquina</span>
+                    </div>
+                    <div class="hero-select-wrap">
+                        <label for="installmentSelect" class="sr-only">Condição de pagamento</label>
+                        <select id="installmentSelect" class="hero-select">
+                            <option value="debit">Débito</option>
+                            <option value="1x">Crédito 1x</option>
+                            <option value="2x">2x no crédito</option>
+                            <option value="3x">3x no crédito</option>
+                            <option value="4x">4x no crédito</option>
+                            <option value="5x">5x no crédito</option>
+                            <option value="6x">6x no crédito</option>
+                            <option value="7x">7x no crédito</option>
+                            <option value="8x">8x no crédito</option>
+                            <option value="9x">9x no crédito</option>
+                            <option value="10x">10x no crédito</option>
+                            <option value="11x">11x no crédito</option>
+                            <option value="12x">12x no crédito</option>
+                        </select>
+                        <svg class="hero-select-chevron" width="14" height="14" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/>
+                        </svg>
+                    </div>
                 </div>
 
-                <!-- Campo de Valor com Máscara Automática -->
-                <div class="mb-5">
-                    <div class="flex justify-between items-center mb-1.5">
-                        <label for="initialValue" class="text-sm font-semibold text-gray-700">Preço à vista (Valor Líquido a Receber)</label>
-                        <span class="text-xs text-orange-600 font-medium cursor-pointer hover:underline" id="quickClearInput">Limpar valor</span>
-                    </div>
-                    <div class="relative rounded-xl shadow-sm">
-                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                            <span class="text-gray-500 font-bold text-base">R$</span>
+                <div class="hero-main">
+                    <div class="hero-value-col">
+                        <div class="hero-amount tabular">
+                            <span class="hero-currency">R$</span>
+                            <span class="hero-number" id="heroAmount">0,00</span>
                         </div>
-                        <input 
-                            type="text" 
-                            id="initialValue" 
-                            inputmode="numeric" 
-                            placeholder="0,00"
-                            class="w-full pl-11 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 text-lg font-bold text-gray-800 transition duration-200 ease-in-out"
-                        >
+                        <p class="hero-installment tabular" id="heroInstallment">Selecione um valor para simular</p>
+                        <p class="hero-note tabular" id="heroNote"></p>
                     </div>
-                    <!-- Mensagem de erro inline -->
-                    <p id="inputError" class="text-xs text-red-500 mt-1.5 hidden flex items-center gap-1">
-                        <svg class="w-3.5 h-3.5 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        <span>Por favor, insira um valor válido maior que zero.</span>
-                    </p>
-                </div>
-
-                <!-- Seletor de Bandeiras em Cards Interativos -->
-                <div class="mb-5">
-                    <label class="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-2.5">Selecione a Bandeira</label>
-                    <div class="grid grid-cols-5 gap-2 sm:gap-3" id="brandCardsContainer">
-                        <!-- Elo -->
-                        <label class="cursor-pointer group">
-                            <input type="radio" id="elo" name="cardBrand" value="elo" checked class="peer sr-only">
-                            <div class="flex flex-col items-center justify-center p-2 rounded-xl border-2 border-gray-200 bg-white hover:border-orange-300 peer-checked:border-orange-500 peer-checked:bg-orange-50/70 peer-checked:shadow-sm transition-all duration-200 h-20 text-center">
-                                <picture>
-                                    <source srcset="elo.webp" type="image/webp">
-                                    <img src="elo.jpg" alt="Elo" class="h-6 w-auto object-contain transition-transform group-hover:scale-105">
-                                </picture>
-                                <span class="text-[11px] font-semibold text-gray-700 mt-1.5 peer-checked:text-orange-600">Elo</span>
-                            </div>
-                        </label>
-                        <!-- Mastercard -->
-                        <label class="cursor-pointer group">
-                            <input type="radio" id="mastercard" name="cardBrand" value="mastercard" class="peer sr-only">
-                            <div class="flex flex-col items-center justify-center p-2 rounded-xl border-2 border-gray-200 bg-white hover:border-orange-300 peer-checked:border-orange-500 peer-checked:bg-orange-50/70 peer-checked:shadow-sm transition-all duration-200 h-20 text-center">
-                                <picture>
-                                    <source srcset="master.webp" type="image/webp">
-                                    <img src="master.jpg" alt="Mastercard" class="h-6 w-auto object-contain transition-transform group-hover:scale-105">
-                                </picture>
-                                <span class="text-[11px] font-semibold text-gray-700 mt-1.5 peer-checked:text-orange-600">Master</span>
-                            </div>
-                        </label>
-                        <!-- Visa -->
-                        <label class="cursor-pointer group">
-                            <input type="radio" id="visa" name="cardBrand" value="visa" class="peer sr-only">
-                            <div class="flex flex-col items-center justify-center p-2 rounded-xl border-2 border-gray-200 bg-white hover:border-orange-300 peer-checked:border-orange-500 peer-checked:bg-orange-50/70 peer-checked:shadow-sm transition-all duration-200 h-20 text-center">
-                                <picture>
-                                    <source srcset="visa.webp" type="image/webp">
-                                    <img src="visa.jpg" alt="Visa" class="h-6 w-auto object-contain transition-transform group-hover:scale-105">
-                                </picture>
-                                <span class="text-[11px] font-semibold text-gray-700 mt-1.5 peer-checked:text-orange-600">Visa</span>
-                            </div>
-                        </label>
-                        <!-- Amex -->
-                        <label class="cursor-pointer group">
-                            <input type="radio" id="americanExpress" name="cardBrand" value="americanExpress" class="peer sr-only">
-                            <div class="flex flex-col items-center justify-center p-2 rounded-xl border-2 border-gray-200 bg-white hover:border-orange-300 peer-checked:border-orange-500 peer-checked:bg-orange-50/70 peer-checked:shadow-sm transition-all duration-200 h-20 text-center">
-                                <picture>
-                                    <source srcset="amex.webp" type="image/webp">
-                                    <img src="amex.jpg" alt="Amex" class="h-6 w-auto object-contain transition-transform group-hover:scale-105">
-                                </picture>
-                                <span class="text-[11px] font-semibold text-gray-700 mt-1.5 peer-checked:text-orange-600">Amex</span>
-                            </div>
-                        </label>
-                        <!-- Hipercard -->
-                        <label class="cursor-pointer group">
-                            <input type="radio" id="hipercard" name="cardBrand" value="hipercard" class="peer sr-only">
-                            <div class="flex flex-col items-center justify-center p-2 rounded-xl border-2 border-gray-200 bg-white hover:border-orange-300 peer-checked:border-orange-500 peer-checked:bg-orange-50/70 peer-checked:shadow-sm transition-all duration-200 h-20 text-center">
-                                <picture>
-                                    <source srcset="hiper.webp" type="image/webp">
-                                    <img src="hiper.jpg" alt="Hipercard" class="h-6 w-auto object-contain transition-transform group-hover:scale-105">
-                                </picture>
-                                <span class="text-[11px] font-semibold text-gray-700 mt-1.5 peer-checked:text-orange-600">Hiper</span>
-                            </div>
-                        </label>
-                    </div>
-                </div>
-
-                <!-- Seletor de Parcelas e Resultados Destaque -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
-                    <div>
-                        <label for="installmentSelect" class="block text-xs font-semibold text-gray-600 mb-1.5">Parcelas</label>
-                        <div class="relative">
-                            <select id="installmentSelect" class="w-full pl-3 pr-8 py-2.5 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 appearance-none bg-white text-gray-700 text-sm font-semibold transition duration-200">
-                                <option value="debit">Débito</option>
-                                <option value="1x">Crédito à Vista (1x)</option>
-                                <option value="2x">2x</option>
-                                <option value="3x">3x</option>
-                                <option value="4x">4x</option>
-                                <option value="5x">5x</option>
-                                <option value="6x">6x</option>
-                                <option value="7x">7x</option>
-                                <option value="8x">8x</option>
-                                <option value="9x">9x</option>
-                                <option value="10x">10x</option>
-                                <option value="11x">11x</option>
-                                <option value="12x">12x</option>
-                            </select>
-                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-gray-500">
-                                <svg class="fill-current h-4 w-4" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Total a Cobrar (Destaque ~10% maior para digitar na máquina) -->
-                    <div class="sm:-mt-1">
-                        <label for="parceladoValue" class="block text-xs font-bold text-orange-900 mb-1 flex items-center justify-between">
-                            <span>Total a Cobrar</span>
-                            <span class="bg-orange-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-tight">Na Máquina</span>
-                        </label>
-                        <div class="relative rounded-xl shadow-md">
-                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <span class="text-orange-600 sm:text-sm font-extrabold">R$</span>
-                            </div>
-                            <input 
-                                type="text" 
-                                id="parceladoValue" 
-                                readonly 
-                                value="0,00" 
-                                class="w-full pl-9 pr-2 py-3 border-2 border-orange-500 bg-orange-100/80 rounded-xl focus:outline-none text-orange-950 font-extrabold text-base sm:text-lg transition-all"
-                            >
-                        </div>
-                    </div>
-                    <div>
-                        <label for="installmentValueDisplay" class="block text-xs font-semibold text-gray-600 mb-1.5">Valor da Parcela</label>
-                        <div class="relative rounded-xl shadow-sm">
-                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <span class="text-gray-500 sm:text-xs font-bold">R$</span>
-                            </div>
-                            <input type="text" id="installmentValueDisplay" readonly value="0,00" class="w-full pl-9 pr-2 py-2.5 border border-orange-200 bg-orange-50/70 rounded-xl focus:outline-none text-orange-700 font-bold text-sm">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Detalhamento / Demonstrativo Financeiro -->
-                <div id="breakdownContainer" class="bg-[#F3EDE6]/80 border border-[#E5DDD4] rounded-xl p-3 mb-5 text-xs text-stone-700 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-                    <div>
-                        <span>Taxa aplicada: </span>
-                        <span id="summaryRate" class="font-bold text-gray-800">0,00%</span>
-                    </div>
-                    <div>
-                        <span>Custo da máquina: </span>
-                        <span id="summaryFee" class="font-bold text-red-600">R$ 0,00</span>
-                    </div>
-                    <div>
-                        <span>Você recebe: </span>
-                        <span id="summaryNet" class="font-bold text-emerald-600">R$ 0,00 (100%)</span>
-                    </div>
-                </div>
-
-                <!-- Botões de Ação -->
-                <div class="flex flex-wrap gap-2.5 mb-5">
-                    <button id="calculateBtn" class="flex-1 sm:flex-initial bg-orange-600 hover:bg-orange-700 text-white font-bold py-2.5 px-6 rounded-xl shadow-md transition duration-200 flex items-center justify-center gap-2">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-                        <span>Calcular</span>
+                    <button type="button" class="copy-value-btn" id="copyValueBtn" title="Copiar valor para colar na maquininha">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="9" y="9" width="13" height="13" rx="2"/>
+                            <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+                        </svg>
+                        <span>Copiar valor</span>
                     </button>
-                    <button id="copyWhatsappBtn" class="flex-1 sm:flex-initial bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-5 rounded-xl shadow-md transition duration-200 flex items-center justify-center gap-2">
-                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
-                        <span>Copiar p/ WhatsApp</span>
-                    </button>
-                    <button id="clearBtn" class="bg-stone-200/80 hover:bg-stone-300 text-stone-700 font-bold py-2.5 px-4 rounded-xl transition duration-200">
-                        Limpar
-                    </button>
+                </div>
+
+                <div class="hero-fee-highlight tabular" aria-label="Taxa do cartão">
+                    <div class="hero-fee-left">
+                        <div class="hero-fee-heading">
+                            <span class="hero-fee-title">
+                                <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                                    <rect x="2" y="5" width="20" height="14" rx="2.5"/>
+                                    <path d="M2 10h20" stroke-linecap="round"/>
+                                </svg>
+                                <span id="summaryFeeLabel">Taxa Cartão</span>
+                            </span>
+                            <span class="hero-fee-tag" id="summaryFeeTag">Repassada</span>
+                        </div>
+                        <span class="hero-fee-amount" id="summaryFee">R$ 0,00</span>
+                    </div>
+                    <span class="hero-fee-rate-pill" id="summaryRate">0,00%</span>
+                </div>
+
+                <div class="hero-meta-row tabular">
+                    <div class="hero-stat">
+                        <span class="hero-stat-label" id="summaryBaseLabel">Valor líquido:</span>
+                        <span class="hero-stat-val is-net" id="summaryBase">R$ 0,00</span>
+                    </div>
+                    <div class="hero-stat" id="summaryMarkupWrap">
+                        <span class="hero-stat-label" id="summaryThirdLabel">Acréscimo real:</span>
+                        <span class="hero-stat-val is-markup" id="summaryThird">+0,00%</span>
+                    </div>
                 </div>
             </div>
 
-            <!-- Resumo Rápido Débito e Crédito 1x -->
-            <div id="results" class="grid grid-cols-2 gap-3 pt-3 border-t border-[#E5DDD4]">
-                <div id="debitCardContainer" class="bg-orange-50/60 rounded-xl p-3 border-l-4 border-orange-500 border border-orange-100">
-                    <span class="text-xs font-semibold text-stone-600 block">Débito</span>
-                    <span id="debitRate" class="text-sm font-bold text-stone-800 block mt-0.5">--</span>
-                    <span id="debitTotalDisplay" class="text-xs text-orange-600 font-medium block mt-0.5">--</span>
-                </div>
-                <div id="creditCardContainer" class="bg-orange-50/60 rounded-xl p-3 border-l-4 border-orange-500 border border-orange-100">
-                    <span class="text-xs font-semibold text-stone-600 block">Crédito à Vista</span>
-                    <span id="creditRate" class="text-sm font-bold text-stone-800 block mt-0.5">--</span>
-                    <span id="creditTotalDisplay" class="text-xs text-orange-600 font-medium block mt-0.5">--</span>
-                </div>
+            <!-- Ações -->
+            <div class="actions-row">
+                <button type="button" id="copyWhatsappBtn" class="btn btn-whatsapp">
+                    <svg width="17" height="17" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
+                    </svg>
+                    <span>Copiar p/ WhatsApp</span>
+                </button>
+                <button type="button" id="copyTableBtn" class="btn btn-secondary">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18M9 4v16M5 4h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z"/>
+                    </svg>
+                    <span>Copiar tabela</span>
+                </button>
             </div>
-        </div>
 
-        <!-- Coluna Direita: Grade Completa de Parcelas com Valores Reais -->
-        <div class="lg:w-1/2 w-full flex flex-col bg-[#F3EDE6]/70 p-4 sm:p-5 rounded-2xl border border-[#E5DDD4]">
-            <div class="flex items-center justify-between mb-3">
+            <footer class="pane-footer">
+                <span>Cálculo em tempo real · repasse exato</span>
+            </footer>
+        </section>
+
+        <!-- Coluna Direita: Grade Completa -->
+        <section class="right-pane" aria-label="Simulação de parcelamento">
+            <div class="right-header">
                 <div>
-                    <h2 class="text-base sm:text-lg font-bold text-gray-800">Simulação de Parcelamento</h2>
-                    <p class="text-xs text-gray-500">Clique na parcela desejada para selecionar</p>
+                    <h2 class="right-title">Simulação de Parcelamento</h2>
+                    <p class="right-subtitle">Toque em uma opção para selecionar</p>
                 </div>
-                <span id="brandBadge" class="text-xs font-semibold bg-orange-100 text-orange-700 px-2.5 py-1 rounded-full uppercase">Elo</span>
+                <span class="brand-pill" id="brandBadge">
+                    <svg class="brand-logo" id="brandBadgeSvg" viewBox="0 0 108 40" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><use href="#logo-elo" id="brandBadgeLogo"/></svg>
+                    <span id="brandBadgeName">Elo</span>
+                </span>
             </div>
 
-            <!-- Grade Dinâmica das Parcelas (1x a 12x) -->
-            <div id="installments" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 overflow-y-auto max-h-[560px] pr-1">
-                <!-- Preenchido via JavaScript -->
+            <div class="grid-section">
+                <span class="section-label">À vista</span>
+                <div class="grid-sight" id="sightGrid"></div>
             </div>
-        </div>
 
-    </div>
+            <div class="grid-section grid-section-grow">
+                <span class="section-label">Parcelado</span>
+                <div class="grid-installments" id="installmentsGrid"></div>
+            </div>
+        </section>
+    </main>
 
     <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-5 right-5 z-50 transform transition-all duration-300 translate-y-20 opacity-0 pointer-events-none flex items-center gap-2 bg-gray-900 text-white text-xs sm:text-sm font-medium py-3 px-5 rounded-xl shadow-2xl">
-        <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-        <span id="toastMessage">Orçamento copiado com sucesso!</span>
+    <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true">
+        <svg class="toast-icon" id="toastIcon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+        </svg>
+        <span id="toastMessage">Orçamento copiado!</span>
     </div>
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            // Elementos do DOM
-            const initialValueInput = document.getElementById('initialValue');
-            const inputError = document.getElementById('inputError');
-            const quickClearInput = document.getElementById('quickClearInput');
-            const calculateBtn = document.getElementById('calculateBtn');
-            const clearBtn = document.getElementById('clearBtn');
-            const copyWhatsappBtn = document.getElementById('copyWhatsappBtn');
-            const brandBadge = document.getElementById('brandBadge');
-            const installmentSelect = document.getElementById('installmentSelect');
-            const installmentValueDisplay = document.getElementById('installmentValueDisplay');
-            const parceladoValueInput = document.getElementById('parceladoValue');
-            const debitCardContainer = document.getElementById('debitCardContainer');
-            const debitRateSpan = document.getElementById('debitRate');
-            const debitTotalDisplay = document.getElementById('debitTotalDisplay');
-            const creditRateSpan = document.getElementById('creditRate');
-            const creditTotalDisplay = document.getElementById('creditTotalDisplay');
-            const installmentsDiv = document.getElementById('installments');
-            const summaryRate = document.getElementById('summaryRate');
-            const summaryFee = document.getElementById('summaryFee');
-            const summaryNet = document.getElementById('summaryNet');
-            const toast = document.getElementById('toast');
-            const toastMessage = document.getElementById('toastMessage');
+            const STORAGE_KEY = 'calculadora_taxas_state_v3';
+            const MAX_CENTS = 999999999; // R$ 9.999.999,99 (mantém layout e precisão seguros)
 
-            // Taxas das bandeiras (%)
-            const cardRates = {
+            const CARD_RATES = Object.freeze({
                 elo: {
                     name: 'Elo',
+                    logo: '#logo-elo',
+                    viewBox: '0 0 108 40',
                     debit: 1.28,
-                    credit: 3.86,
+                    credit: 3.864,
                     installments: {
-                        '2x': 5.00, '3x': 6.00, '4x': 6.00, '5x': 7.00,
-                        '6x': 8.00, '7x': 9.00, '8x': 10.00, '9x': 11.00,
-                        '10x': 12.00, '11x': 13.00, '12x': 14.00,
+                        '2x': 4.849, '3x': 5.544, '4x': 6.239, '5x': 6.934,
+                        '6x': 7.629, '7x': 8.204, '8x': 8.899, '9x': 9.594,
+                        '10x': 10.289, '11x': 10.984, '12x': 11.679
                     }
                 },
                 mastercard: {
                     name: 'Mastercard',
+                    logo: '#logo-mastercard',
+                    viewBox: '0 0 80 48',
                     debit: 0.76,
-                    credit: 3.30,
+                    credit: 3.304,
                     installments: {
-                        '2x': 5.00, '3x': 5.00, '4x': 6.00, '5x': 7.00,
-                        '6x': 8.00, '7x': 9.00, '8x': 10.00, '9x': 11.00,
-                        '10x': 12.00, '11x': 13.00, '12x': 14.00,
+                        '2x': 4.429, '3x': 5.124, '4x': 5.819, '5x': 6.514,
+                        '6x': 7.209, '7x': 8.154, '8x': 8.849, '9x': 9.544,
+                        '10x': 10.239, '11x': 10.934, '12x': 11.629
                     }
                 },
                 visa: {
                     name: 'Visa',
+                    logo: '#logo-visa',
+                    viewBox: '0 0 92 32',
                     debit: 0.82,
-                    credit: 3.37,
+                    credit: 3.374,
                     installments: {
-                        '2x': 5.00, '3x': 5.00, '4x': 6.00, '5x': 7.00,
-                        '6x': 8.00, '7x': 9.00, '8x': 10.00, '9x': 11.00,
-                        '10x': 12.00, '11x': 13.00, '12x': 14.00,
+                        '2x': 4.189, '3x': 4.884, '4x': 5.579, '5x': 6.274,
+                        '6x': 6.969, '7x': 8.064, '8x': 8.759, '9x': 9.454,
+                        '10x': 10.149, '11x': 10.844, '12x': 11.539
                     }
                 },
                 americanExpress: {
                     name: 'American Express',
-                    debit: 0, // Desativado
-                    credit: 4.28,
+                    logo: '#logo-amex',
+                    viewBox: '0 0 88 38',
+                    debit: 0,
+                    credit: 4.284,
                     installments: {
-                        '2x': 6.00, '3x': 7.00, '4x': 8.00, '5x': 8.00,
-                        '6x': 9.00, '7x': 10.00, '8x': 10.00, '9x': 11.00,
-                        '10x': 12.00, '11x': 13.00, '12x': 14.00,
+                        '2x': 5.579, '3x': 6.274, '4x': 6.969, '5x': 7.664,
+                        '6x': 8.359, '7x': 9.354, '8x': 10.049, '9x': 10.744,
+                        '10x': 11.439, '11x': 12.134, '12x': 12.829
                     }
                 },
                 hipercard: {
                     name: 'Hipercard',
-                    debit: 0, // Desativado
-                    credit: 4.52,
+                    logo: '#logo-hipercard',
+                    viewBox: '0 0 112 38',
+                    debit: 0,
+                    credit: 4.524,
                     installments: {
-                        '2x': 5.00, '3x': 6.00, '4x': 7.00, '5x': 8.00,
-                        '6x': 9.00, '7x': 10.00, '8x': 11.00, '9x': 12.00,
-                        '10x': 13.00, '11x': 14.00, '12x': 15.00,
+                        '2x': 4.809, '3x': 5.504, '4x': 6.199, '5x': 6.894,
+                        '6x': 7.589, '7x': 9.304, '8x': 9.999, '9x': 10.694,
+                        '10x': 11.389, '11x': 12.084, '12x': 12.779
                     }
                 }
-            };
+            });
 
-            // Funções Auxiliares de Formatação
-            function formatBRL(value) {
-                if (isNaN(value) || value === null || value === undefined) return '0,00';
-                return value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const INSTALLMENT_KEYS = ['2x', '3x', '4x', '5x', '6x', '7x', '8x', '9x', '10x', '11x', '12x'];
+
+            // Estado
+            let mode = 'pass'; // 'pass' (repassar) | 'absorb' (absorver)
+            let selectedBrand = 'elo';
+            let selectedInstallment = '1x';
+            let lastRenderedStructureKey = '';
+
+            // DOM
+            const initialValueInput = document.getElementById('initialValue');
+            const initialValueLabel = document.getElementById('initialValueLabel');
+            const moneyInputWrap = document.getElementById('moneyInputWrap');
+            const inputError = document.getElementById('inputError');
+            const quickClearInput = document.getElementById('quickClearInput');
+            const modeSubtitle = document.getElementById('modeSubtitle');
+            const modeButtons = document.querySelectorAll('.mode-btn');
+            const brandRadios = document.querySelectorAll('input[name="cardBrand"]');
+
+            const heroResult = document.getElementById('heroResult');
+            const heroLabel = document.getElementById('heroLabel');
+            const heroBadge = document.getElementById('heroBadge');
+            const heroAmount = document.getElementById('heroAmount');
+            const heroInstallment = document.getElementById('heroInstallment');
+            const heroNote = document.getElementById('heroNote');
+            const installmentSelect = document.getElementById('installmentSelect');
+            const copyValueBtn = document.getElementById('copyValueBtn');
+
+            const summaryRate = document.getElementById('summaryRate');
+            const summaryFeeLabel = document.getElementById('summaryFeeLabel');
+            const summaryFeeTag = document.getElementById('summaryFeeTag');
+            const summaryFee = document.getElementById('summaryFee');
+            const summaryBaseLabel = document.getElementById('summaryBaseLabel');
+            const summaryBase = document.getElementById('summaryBase');
+            const summaryThirdLabel = document.getElementById('summaryThirdLabel');
+            const summaryThird = document.getElementById('summaryThird');
+
+            const copyWhatsappBtn = document.getElementById('copyWhatsappBtn');
+            const copyTableBtn = document.getElementById('copyTableBtn');
+
+            const brandBadgeSvg = document.getElementById('brandBadgeSvg');
+            const brandBadgeLogo = document.getElementById('brandBadgeLogo');
+            const brandBadgeName = document.getElementById('brandBadgeName');
+            const sightGrid = document.getElementById('sightGrid');
+            const installmentsGrid = document.getElementById('installmentsGrid');
+
+            const toast = document.getElementById('toast');
+            const toastIcon = document.getElementById('toastIcon');
+            const toastMessage = document.getElementById('toastMessage');
+
+            // Utilitários
+            function formatCents(cents) {
+                if (!Number.isFinite(cents)) return '0,00';
+                return (cents / 100).toLocaleString('pt-BR', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
             }
 
-            // Lê o valor numérico em centavos a partir da máscara
-            function getNumericValue() {
+            function formatPercent(val) {
+                if (!Number.isFinite(val)) return '0,00%';
+                const rounded3 = Math.round(val * 1000) / 1000;
+                const decimals = Math.abs(rounded3 * 100 - Math.round(rounded3 * 100)) > 1e-6 ? 3 : 2;
+                return `${rounded3.toFixed(decimals).replace('.', ',')}%`;
+            }
+
+            function formatPercentShort(val) {
+                if (!Number.isFinite(val)) return '0,00%';
+                return `${val.toFixed(2).replace('.', ',')}%`;
+            }
+
+            function getInputCents() {
                 const digits = initialValueInput.value.replace(/\D/g, '');
                 if (!digits) return 0;
-                return parseInt(digits, 10) / 100;
+                const parsed = parseInt(digits, 10);
+                return Number.isFinite(parsed) ? Math.min(parsed, MAX_CENTS) : 0;
             }
 
-            function getSelectedBrand() {
-                const checked = document.querySelector('input[name="cardBrand"]:checked');
-                return checked ? checked.value : 'elo';
+            function setInputCents(cents) {
+                const safe = Math.max(0, Math.min(Math.round(cents), MAX_CENTS));
+                initialValueInput.value = safe > 0 ? formatCents(safe) : '';
             }
 
-            // Exibir Toast
-            let toastTimeout = null;
-            function showToast(msg) {
-                clearTimeout(toastTimeout);
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return;
+                    const saved = JSON.parse(raw);
+                    if (saved.mode === 'pass' || saved.mode === 'absorb') {
+                        mode = saved.mode;
+                    }
+                    if (saved.brand && CARD_RATES[saved.brand]) {
+                        selectedBrand = saved.brand;
+                    }
+                    if (typeof saved.installment === 'string') {
+                        if (saved.installment === 'debit' || saved.installment === '1x' || INSTALLMENT_KEYS.includes(saved.installment)) {
+                            selectedInstallment = saved.installment;
+                        }
+                    }
+                } catch (_) {
+                    // Ignora indisponibilidade de localStorage
+                }
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                        mode,
+                        brand: selectedBrand,
+                        installment: selectedInstallment
+                    }));
+                } catch (_) {
+                    // Ignora indisponibilidade de localStorage
+                }
+            }
+
+            // Motor Financeiro em centavos inteiros (evita divergência de R$ 0,01)
+            function computeFinancials(baseCents, ratePercent, numInstallments, calcMode) {
+                const rate = ratePercent / 100;
+                const safeN = Math.max(1, numInstallments);
+
+                if (baseCents <= 0 || !Number.isFinite(rate) || rate < 0 || rate >= 1) {
+                    return {
+                        grossCents: 0,
+                        netCents: 0,
+                        feeCents: 0,
+                        installmentCents: 0,
+                        firstInstallmentCents: 0,
+                        adjustmentCents: 0,
+                        effectiveMarkup: rate < 1 && rate > 0 ? (rate / (1 - rate)) * 100 : 0
+                    };
+                }
+
+                let grossCents = 0;
+                let netCents = 0;
+                let feeCents = 0;
+
+                if (calcMode === 'pass') {
+                    grossCents = Math.round(baseCents / (1 - rate));
+                    feeCents = grossCents - baseCents;
+                    netCents = baseCents;
+                } else {
+                    grossCents = baseCents;
+                    feeCents = Math.round(baseCents * rate);
+                    netCents = grossCents - feeCents;
+                }
+
+                const baseInstallmentCents = Math.floor(grossCents / safeN);
+                const remainder = grossCents - baseInstallmentCents * safeN;
+                const firstInstallmentCents = baseInstallmentCents + remainder;
+                const effectiveMarkup = netCents > 0 ? (feeCents / netCents) * 100 : 0;
+
+                return {
+                    grossCents,
+                    netCents,
+                    feeCents,
+                    installmentCents: baseInstallmentCents,
+                    firstInstallmentCents,
+                    adjustmentCents: remainder,
+                    effectiveMarkup
+                };
+            }
+
+            function getConditionMeta(brandData, key) {
+                if (key === 'debit') {
+                    return { key: 'debit', label: 'Débito', shortLabel: 'Débito', fullLabel: 'Débito', rate: brandData.debit, n: 1 };
+                }
+                if (key === '1x') {
+                    return { key: '1x', label: 'Crédito 1x', shortLabel: '1x à vista', fullLabel: 'Crédito à Vista (1x)', rate: brandData.credit, n: 1 };
+                }
+                const n = parseInt(key.replace('x', ''), 10) || 1;
+                return { key, label: `${key} no crédito`, shortLabel: key, fullLabel: `${key} no Cartão`, rate: brandData.installments[key] || 0, n };
+            }
+
+            // Toast e erros inline
+            let toastTimer = null;
+            function showToast(msg, isError = false) {
+                clearTimeout(toastTimer);
                 toastMessage.textContent = msg;
-                toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
-                toast.classList.add('translate-y-0', 'opacity-100');
-                toastTimeout = setTimeout(() => {
-                    toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
-                    toast.classList.remove('translate-y-0', 'opacity-100');
-                }, 3000);
+                toast.classList.toggle('is-error', isError);
+                toastIcon.innerHTML = isError
+                    ? '<circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 8v4m0 4h.01"/>'
+                    : '<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>';
+                toast.classList.add('is-visible');
+                toastTimer = setTimeout(() => {
+                    toast.classList.remove('is-visible');
+                }, 2800);
             }
 
             function showError(msg) {
                 inputError.querySelector('span').textContent = msg;
-                inputError.classList.remove('hidden');
-                initialValueInput.classList.add('border-red-400', 'focus:ring-red-400');
+                inputError.classList.add('is-visible');
+                moneyInputWrap.classList.add('is-error');
             }
 
             function clearError() {
-                inputError.classList.add('hidden');
-                initialValueInput.classList.remove('border-red-400', 'focus:ring-red-400');
+                inputError.classList.remove('is-visible');
+                moneyInputWrap.classList.remove('is-error');
             }
 
-            // 💡 Motor Financeiro: Repasse Real (Divisor) para Receber Sempre 100%
-            // Preço final a cobrar = baseValue / (1 - taxa)
-            function computeFinancials(baseValue, ratePercent, numInstallments) {
-                const rate = ratePercent / 100;
-                let grossTotal = 0;
-                let installmentValue = 0;
-                let feeAmount = 0;
-                let netReceived = 0;
+            function flashCopied(btn, temporaryHtml, defaultHtml) {
+                clearTimeout(btn._copyTimer);
+                btn.innerHTML = temporaryHtml;
+                btn.classList.add('is-copied');
+                btn._copyTimer = setTimeout(() => {
+                    btn.innerHTML = defaultHtml;
+                    btn.classList.remove('is-copied');
+                }, 1800);
+            }
 
-                if (baseValue <= 0) {
-                    return { grossTotal: 0, installmentValue: 0, feeAmount: 0, netReceived: 0 };
-                }
+            const defaultCopyValueHtml = copyValueBtn.innerHTML;
+            const defaultWhatsappHtml = copyWhatsappBtn.innerHTML;
+            const defaultTableHtml = copyTableBtn.innerHTML;
 
-                if (rate < 1) {
-                    grossTotal = baseValue / (1 - rate);
-                } else {
-                    grossTotal = baseValue;
-                }
-
-                feeAmount = grossTotal - baseValue;
-                netReceived = baseValue;
-                installmentValue = grossTotal / numInstallments;
-
-                return {
-                    grossTotal,
-                    installmentValue,
-                    feeAmount,
-                    netReceived
+            function copyText(text, successMsg, buttonEl, copiedLabel) {
+                const done = () => {
+                    showToast(successMsg);
+                    if (buttonEl) {
+                        const defaultHtml = buttonEl === copyValueBtn
+                            ? defaultCopyValueHtml
+                            : (buttonEl === copyWhatsappBtn ? defaultWhatsappHtml : defaultTableHtml);
+                        const checkSvg = '<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
+                        flashCopied(buttonEl, `${checkSvg}<span>${copiedLabel}</span>`, defaultHtml);
+                    }
                 };
-            }
 
-            // Ativa/Desativa opção de débito de forma elegante
-            function updateDebitAvailability(brand) {
-                const debitRate = cardRates[brand].debit;
-                const debitOption = installmentSelect.querySelector('option[value="debit"]');
-
-                if (debitRate === 0) {
-                    debitCardContainer.classList.add('hidden');
-                    debitOption.disabled = true;
-                    debitOption.textContent = 'Débito (Não disp.)';
-                    if (installmentSelect.value === 'debit') {
-                        installmentSelect.value = '1x'; // Alterna automaticamente para crédito 1x
-                    }
-                } else {
-                    debitCardContainer.classList.remove('hidden');
-                    debitOption.disabled = false;
-                    debitOption.textContent = 'Débito';
-                }
-            }
-
-            // Renderiza e atualiza os cálculos na tela
-            function calculateRates() {
-                const initialValue = getNumericValue();
-                const brand = getSelectedBrand();
-                const rates = cardRates[brand];
-                const selectedInstallment = installmentSelect.value;
-
-                brandBadge.textContent = rates.name;
-                updateDebitAvailability(brand);
-
-                // Determina taxa e número de parcelas da seleção atual
-                let currentRate = 0;
-                let currentN = 1;
-
-                if (selectedInstallment === 'debit') {
-                    currentRate = rates.debit;
-                    currentN = 1;
-                } else if (selectedInstallment === '1x') {
-                    currentRate = rates.credit;
-                    currentN = 1;
-                } else {
-                    currentRate = rates.installments[selectedInstallment] || 0;
-                    currentN = parseInt(selectedInstallment.replace('x', ''), 10) || 1;
-                }
-
-                // Cálculo para a parcela selecionada (Sempre garantindo 100% líquido)
-                const currentCalc = computeFinancials(initialValue, currentRate, currentN);
-
-                // Preenche apenas o número formatado no input (sem duplicar R$)
-                installmentValueDisplay.value = formatBRL(currentCalc.installmentValue);
-                parceladoValueInput.value = formatBRL(currentCalc.grossTotal);
-
-                // Demonstrativo financeiro
-                summaryRate.textContent = `${currentRate.toFixed(2).replace('.', ',')}%`;
-                summaryFee.textContent = `R$ ${formatBRL(currentCalc.feeAmount)}`;
-                summaryNet.textContent = `R$ ${formatBRL(currentCalc.netReceived)} (100%)`;
-
-                // Atualizar cartões rápidos (Débito e Crédito 1x)
-                if (rates.debit > 0) {
-                    debitRateSpan.textContent = `Taxa: ${rates.debit.toFixed(2).replace('.', ',')}%`;
-                    if (initialValue > 0) {
-                        const debitCalc = computeFinancials(initialValue, rates.debit, 1);
-                        debitTotalDisplay.textContent = `Total: R$ ${formatBRL(debitCalc.grossTotal)}`;
-                    } else {
-                        debitTotalDisplay.textContent = '--';
-                    }
-                } else {
-                    debitRateSpan.textContent = 'Indisponível';
-                    debitTotalDisplay.textContent = '--';
-                }
-
-                creditRateSpan.textContent = `Taxa: ${rates.credit.toFixed(2).replace('.', ',')}%`;
-                if (initialValue > 0) {
-                    const creditCalc = computeFinancials(initialValue, rates.credit, 1);
-                    creditTotalDisplay.textContent = `Total: R$ ${formatBRL(creditCalc.grossTotal)}`;
-                } else {
-                    creditTotalDisplay.textContent = '--';
-                }
-
-                // Renderizar Grade da Direita (1x a 12x + Débito)
-                renderInstallmentsGrid(initialValue, rates, selectedInstallment);
-            }
-
-            // Constrói os cards da grade à direita com valores reais
-            function renderInstallmentsGrid(initialValue, rates, selectedKey) {
-                installmentsDiv.innerHTML = '';
-
-                // Lista de opções a exibir: Débito (se houver), 1x e 2x a 12x
-                const items = [];
-                if (rates.debit > 0) {
-                    items.push({ key: 'debit', label: 'Débito', rate: rates.debit, n: 1 });
-                }
-                items.push({ key: '1x', label: '1x (à vista)', rate: rates.credit, n: 1 });
-                for (const key in rates.installments) {
-                    items.push({
-                        key,
-                        label: key,
-                        rate: rates.installments[key],
-                        n: parseInt(key.replace('x', ''), 10)
-                    });
-                }
-
-                items.forEach(item => {
-                    const isSelected = item.key === selectedKey;
-                    const card = document.createElement('div');
-
-                    const calc = computeFinancials(initialValue, item.rate, item.n);
-
-                    let cardClasses = 'p-3 rounded-xl border transition-all cursor-pointer shadow-sm flex flex-col justify-between text-left ';
-                    if (isSelected) {
-                        cardClasses += 'border-2 border-orange-500 bg-orange-50/90 ring-2 ring-orange-200 shadow-md';
-                    } else {
-                        cardClasses += 'border-[#E5DDD4] bg-white hover:border-orange-400 hover:shadow-md';
-                    }
-                    card.className = cardClasses;
-
-                    let valuesHtml = '';
-                    if (initialValue > 0) {
-                        if (item.n > 1) {
-                            valuesHtml = `
-                                <div class="mt-2 pt-2 border-t border-[#F0EAE1]">
-                                    <p class="text-xs font-semibold text-gray-700 leading-tight">
-                                        ${item.n}x de <span class="text-orange-600 font-bold">R$ ${formatBRL(calc.installmentValue)}</span>
-                                    </p>
-                                    <p class="text-[11px] text-gray-400 mt-0.5">Total: R$ ${formatBRL(calc.grossTotal)}</p>
-                                </div>
-                            `;
-                        } else {
-                            valuesHtml = `
-                                <div class="mt-2 pt-2 border-t border-[#F0EAE1]">
-                                    <p class="text-xs font-semibold text-gray-700 leading-tight">
-                                        Total: <span class="text-orange-600 font-bold">R$ ${formatBRL(calc.grossTotal)}</span>
-                                    </p>
-                                    <p class="text-[11px] text-gray-400 mt-0.5">À vista</p>
-                                </div>
-                            `;
-                        }
-                    } else {
-                        valuesHtml = `
-                            <div class="mt-2 pt-2 border-t border-[#F0EAE1]">
-                                <p class="text-[11px] text-gray-400 italic">Digite um valor</p>
-                            </div>
-                        `;
-                    }
-
-                    card.innerHTML = `
-                        <div class="flex justify-between items-center">
-                            <span class="font-bold text-gray-800 text-sm">${item.label}</span>
-                            <span class="text-[10px] font-semibold text-stone-600 bg-[#EFE9E0] px-1.5 py-0.5 rounded">${item.rate.toFixed(2).replace('.', ',')}%</span>
-                        </div>
-                        ${valuesHtml}
-                    `;
-
-                    // Clique no card seleciona a parcela no select e recalcula
-                    card.addEventListener('click', () => {
-                        installmentSelect.value = item.key;
-                        calculateRates();
-                    });
-
-                    installmentsDiv.appendChild(card);
-                });
-            }
-
-            // Máscara Automática de Moeda (R$ 0,00) em Tempo Real
-            initialValueInput.addEventListener('input', (e) => {
-                const rawDigits = e.target.value.replace(/\D/g, '');
-                if (!rawDigits || parseInt(rawDigits, 10) === 0) {
-                    e.target.value = '';
-                } else {
-                    const cents = parseInt(rawDigits, 10) / 100;
-                    e.target.value = formatBRL(cents);
-                }
-                clearError();
-                calculateRates(); // Cálculo em tempo real
-            });
-
-            // Enter no campo de entrada
-            initialValueInput.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    calculateBtn.click();
-                }
-            });
-
-            // Botão de ação Calcular
-            calculateBtn.addEventListener('click', () => {
-                const val = getNumericValue();
-                if (val <= 0) {
-                    showError('Por favor, insira um valor válido maior que zero.');
-                    initialValueInput.focus();
-                } else {
-                    clearError();
-                    calculateRates();
-                    showToast('Cálculo atualizado com sucesso!');
-                }
-            });
-
-            // Limpar Campos
-            function resetAll() {
-                initialValueInput.value = '';
-                clearError();
-                installmentValueDisplay.value = '0,00';
-                parceladoValueInput.value = '0,00';
-                calculateRates();
-            }
-
-            clearBtn.addEventListener('click', resetAll);
-            quickClearInput.addEventListener('click', resetAll);
-
-            // Mudança de Bandeira
-            document.querySelectorAll('input[name="cardBrand"]').forEach(radio => {
-                radio.addEventListener('change', () => {
-                    calculateRates();
-                });
-            });
-
-            // Mudança no Select de Parcelas
-            installmentSelect.addEventListener('change', () => {
-                calculateRates();
-            });
-
-            // Copiar Orçamento Formatado para WhatsApp
-            copyWhatsappBtn.addEventListener('click', () => {
-                const baseValue = getNumericValue();
-                if (baseValue <= 0) {
-                    showError('Digite um valor antes de copiar o orçamento.');
-                    initialValueInput.focus();
-                    return;
-                }
-
-                const brand = getSelectedBrand();
-                const brandData = cardRates[brand];
-                const selectedInstallment = installmentSelect.value;
-
-                let rate = 0;
-                let n = 1;
-                let label = '';
-
-                if (selectedInstallment === 'debit') {
-                    rate = brandData.debit;
-                    n = 1;
-                    label = 'Débito';
-                } else if (selectedInstallment === '1x') {
-                    rate = brandData.credit;
-                    n = 1;
-                    label = 'Crédito à Vista (1x)';
-                } else {
-                    rate = brandData.installments[selectedInstallment] || 0;
-                    n = parseInt(selectedInstallment.replace('x', ''), 10) || 1;
-                    label = `${selectedInstallment} no Cartão`;
-                }
-
-                const calc = computeFinancials(baseValue, rate, n);
-
-                let text = `🛒 *Orçamento de Pagamento*\n`;
-                text += `💰 *Valor à Vista:* R$ ${formatBRL(baseValue)}\n`;
-                text += `💳 *Bandeira:* ${brandData.name}\n`;
-                text += `📌 *Condição:* ${label}\n`;
-                if (n > 1) {
-                    text += `🔢 *Parcelas:* ${n}x de R$ ${formatBRL(calc.installmentValue)}\n`;
-                }
-                text += `💵 *Total a Pagar:* R$ ${formatBRL(calc.grossTotal)}\n`;
-                text += `ℹ️ *Taxa Aplicada:* ${rate.toFixed(2).replace('.', ',')}%\n\n`;
-                text += `_Simulação gerada na Calculadora de Taxas_`;
-
-                // Copiar para clipboard com suporte amplo
                 if (navigator.clipboard && window.isSecureContext) {
-                    navigator.clipboard.writeText(text).then(() => {
-                        showToast('Orçamento copiado! Pronto para colar no WhatsApp.');
-                    }).catch(() => {
-                        fallbackCopyText(text);
-                    });
+                    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
                 } else {
-                    fallbackCopyText(text);
+                    fallbackCopy(text, done);
                 }
-            });
+            }
 
-            function fallbackCopyText(text) {
+            function fallbackCopy(text, onSuccess) {
                 const textarea = document.createElement('textarea');
                 textarea.value = text;
+                textarea.setAttribute('readonly', '');
                 textarea.style.position = 'fixed';
                 textarea.style.opacity = '0';
                 document.body.appendChild(textarea);
                 textarea.select();
                 try {
-                    document.execCommand('copy');
-                    showToast('Orçamento copiado! Pronto para colar no WhatsApp.');
-                } catch (err) {
-                    alert('Não foi possível copiar automaticamente. Selecione e copie manualmente.');
+                    const ok = document.execCommand('copy');
+                    if (ok) {
+                        onSuccess();
+                    } else {
+                        showToast('Não foi possível copiar automaticamente.', true);
+                    }
+                } catch (_) {
+                    showToast('Não foi possível copiar automaticamente.', true);
+                } finally {
+                    document.body.removeChild(textarea);
                 }
-                document.body.removeChild(textarea);
             }
 
-            // Inicialização na carga da página
-            calculateRates();
+            // Sincronização de controles
+            function syncControlsToState() {
+                modeButtons.forEach(btn => {
+                    btn.setAttribute('aria-pressed', btn.dataset.mode === mode ? 'true' : 'false');
+                });
+
+                brandRadios.forEach(radio => {
+                    radio.checked = radio.value === selectedBrand;
+                });
+
+                if (mode === 'pass') {
+                    modeSubtitle.textContent = 'Repasse de taxas para receber 100% líquido.';
+                    initialValueLabel.textContent = 'Preço à vista (líquido a receber)';
+                    heroLabel.textContent = 'Total a cobrar';
+                    heroBadge.textContent = 'Na máquina';
+                    summaryFeeLabel.textContent = 'Taxa Cartão';
+                    summaryFeeTag.textContent = 'Repassada';
+                    summaryBaseLabel.textContent = 'Valor líquido:';
+                    summaryBase.className = 'hero-stat-val is-net';
+                    summaryThirdLabel.textContent = 'Acréscimo real:';
+                    summaryThird.className = 'hero-stat-val is-markup';
+                } else {
+                    modeSubtitle.textContent = 'Descubra quanto cai líquido após a taxa.';
+                    initialValueLabel.textContent = 'Valor cobrado na máquina (bruto)';
+                    heroLabel.textContent = 'Você recebe';
+                    heroBadge.textContent = 'Líquido';
+                    summaryFeeLabel.textContent = 'Taxa Cartão';
+                    summaryFeeTag.textContent = 'Descontada';
+                    summaryBaseLabel.textContent = 'Valor bruto:';
+                    summaryBase.className = 'hero-stat-val';
+                    summaryThirdLabel.textContent = 'Percentual líquido:';
+                    summaryThird.className = 'hero-stat-val is-net';
+                }
+
+                const brandData = CARD_RATES[selectedBrand];
+                const debitOption = installmentSelect.querySelector('option[value="debit"]');
+                if (brandData.debit <= 0) {
+                    debitOption.disabled = true;
+                    debitOption.textContent = 'Débito (indisp.)';
+                    if (selectedInstallment === 'debit') {
+                        selectedInstallment = '1x';
+                    }
+                } else {
+                    debitOption.disabled = false;
+                    debitOption.textContent = 'Débito';
+                }
+
+                installmentSelect.value = selectedInstallment;
+                brandBadgeSvg.setAttribute('viewBox', brandData.viewBox);
+                brandBadgeLogo.setAttribute('href', brandData.logo);
+                brandBadgeName.textContent = brandData.name;
+            }
+
+            // Constrói a estrutura dos cards somente quando bandeira ou disponibilidade de débito mudam
+            function ensureGridStructure(brandData) {
+                const hasDebit = brandData.debit > 0;
+                const structureKey = `${selectedBrand}|${hasDebit ? 1 : 0}`;
+                if (lastRenderedStructureKey === structureKey) return;
+                lastRenderedStructureKey = structureKey;
+
+                sightGrid.innerHTML = '';
+                sightGrid.classList.toggle('is-single', !hasDebit);
+
+                const sightItems = [];
+                if (hasDebit) sightItems.push(getConditionMeta(brandData, 'debit'));
+                sightItems.push(getConditionMeta(brandData, '1x'));
+                sightItems.forEach(item => sightGrid.appendChild(createRateCard(item)));
+
+                installmentsGrid.innerHTML = '';
+                INSTALLMENT_KEYS.forEach(k => {
+                    installmentsGrid.appendChild(createRateCard(getConditionMeta(brandData, k)));
+                });
+
+                const summaryCard = document.createElement('div');
+                summaryCard.className = 'rate-card-summary tabular';
+                summaryCard.innerHTML = `
+                    <span class="rate-card-summary-label">Faixa 2x–12x</span>
+                    <span class="rate-card-summary-val" id="summaryRangeVal"></span>
+                    <span class="rate-card-summary-sub" id="summaryRangeSub"></span>
+                `;
+                installmentsGrid.appendChild(summaryCard);
+            }
+
+            function createRateCard(meta) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'rate-card';
+                btn.dataset.key = meta.key;
+                btn.setAttribute('aria-pressed', 'false');
+
+                btn.innerHTML = `
+                    <div class="rate-card-top">
+                        <span class="rate-card-label">${meta.shortLabel}</span>
+                        <span class="rate-card-badge tabular"></span>
+                    </div>
+                    <div class="rate-card-body tabular">
+                        <span class="rate-card-primary"></span>
+                        <span class="rate-card-secondary"></span>
+                    </div>
+                `;
+                return btn;
+            }
+
+            // Atualiza somente os valores dos cards (sem destruir o DOM/foco ao digitar!)
+            function updateGridValues(baseCents, brandData) {
+                const allCards = document.querySelectorAll('.rate-card');
+                allCards.forEach(card => {
+                    const key = card.dataset.key;
+                    const meta = getConditionMeta(brandData, key);
+                    const isSelected = key === selectedInstallment;
+                    card.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+
+                    const badgeEl = card.querySelector('.rate-card-badge');
+                    const primaryEl = card.querySelector('.rate-card-primary');
+                    const secondaryEl = card.querySelector('.rate-card-secondary');
+
+                    badgeEl.textContent = formatPercent(meta.rate);
+                    primaryEl.classList.toggle('is-net', mode === 'absorb' && baseCents > 0);
+                    primaryEl.classList.toggle('is-empty', baseCents <= 0);
+
+                    if (baseCents <= 0) {
+                        const markup = meta.rate > 0 && meta.rate < 100
+                            ? (meta.rate / (1 - meta.rate / 100))
+                            : 0;
+                        primaryEl.textContent = '—';
+                        secondaryEl.textContent = mode === 'pass'
+                            ? `Acrés. ${formatPercentShort(markup)}`
+                            : `Fica ${formatPercentShort(100 - meta.rate)}`;
+                        return;
+                    }
+
+                    const calc = computeFinancials(baseCents, meta.rate, meta.n, mode);
+                    if (mode === 'pass') {
+                        if (meta.n > 1) {
+                            primaryEl.innerHTML = `${meta.n}x <span class="accent">R$ ${formatCents(calc.installmentCents)}</span>`;
+                            secondaryEl.textContent = `Total R$ ${formatCents(calc.grossCents)}`;
+                        } else {
+                            primaryEl.innerHTML = `<span class="accent">R$ ${formatCents(calc.grossCents)}</span>`;
+                            secondaryEl.textContent = 'À vista';
+                        }
+                    } else {
+                        primaryEl.innerHTML = `<span class="accent">R$ ${formatCents(calc.netCents)}</span>`;
+                        secondaryEl.textContent = meta.n > 1
+                            ? `${meta.n}x de R$ ${formatCents(calc.installmentCents)}`
+                            : 'À vista';
+                    }
+                });
+
+                const rangeVal = document.getElementById('summaryRangeVal');
+                const rangeSub = document.getElementById('summaryRangeSub');
+                if (rangeVal && rangeSub) {
+                    rangeVal.textContent = `${formatPercentShort(brandData.installments['2x'])} – ${formatPercentShort(brandData.installments['12x'])}`;
+                    rangeSub.textContent = mode === 'pass' ? 'Repasse exato' : 'Desconto direto';
+                }
+            }
+
+            // Atualização principal da tela
+            function updateUI() {
+                syncControlsToState();
+
+                const baseCents = getInputCents();
+                const brandData = CARD_RATES[selectedBrand];
+                const meta = getConditionMeta(brandData, selectedInstallment);
+                const calc = computeFinancials(baseCents, meta.rate, meta.n, mode);
+
+                const mainCents = mode === 'pass' ? calc.grossCents : calc.netCents;
+                heroAmount.textContent = formatCents(mainCents);
+
+                if (baseCents <= 0) {
+                    heroInstallment.textContent = 'Digite um valor acima para simular';
+                    heroNote.textContent = '';
+                } else if (meta.n === 1) {
+                    heroInstallment.innerHTML = meta.key === 'debit'
+                        ? `<strong>Débito</strong> à vista · ${brandData.name}`
+                        : `<strong>Crédito à vista</strong> · ${brandData.name}`;
+                    heroNote.textContent = '';
+                } else if (mode === 'pass') {
+                    heroInstallment.innerHTML = `<strong>${meta.n}x de R$ ${formatCents(calc.installmentCents)}</strong> · ${brandData.name}`;
+                    heroNote.textContent = calc.adjustmentCents > 0
+                        ? `1ª parcela de R$ ${formatCents(calc.firstInstallmentCents)} (ajuste de R$ ${formatCents(calc.adjustmentCents)})`
+                        : '';
+                } else {
+                    heroInstallment.innerHTML = `Cliente paga <strong>${meta.n}x de R$ ${formatCents(calc.installmentCents)}</strong> · ${brandData.name}`;
+                    heroNote.textContent = calc.adjustmentCents > 0
+                        ? `1ª parcela de R$ ${formatCents(calc.firstInstallmentCents)} (ajuste de R$ ${formatCents(calc.adjustmentCents)})`
+                        : '';
+                }
+
+                summaryRate.textContent = formatPercent(meta.rate);
+                summaryFee.textContent = `R$ ${formatCents(calc.feeCents)}`;
+                if (mode === 'pass') {
+                    summaryBase.textContent = `R$ ${formatCents(calc.netCents)}`;
+                    const markup = meta.rate > 0 && meta.rate < 100
+                        ? (baseCents > 0 ? calc.effectiveMarkup : (meta.rate / (1 - meta.rate / 100)))
+                        : 0;
+                    summaryThird.textContent = `+${formatPercentShort(markup)}`;
+                } else {
+                    summaryBase.textContent = `R$ ${formatCents(calc.grossCents)}`;
+                    const pctNet = baseCents > 0 ? (calc.netCents / baseCents) * 100 : (100 - meta.rate);
+                    summaryThird.textContent = formatPercentShort(pctNet);
+                }
+
+                ensureGridStructure(brandData);
+                updateGridValues(baseCents, brandData);
+            }
+
+            // Delegação de clique nos cards da grade
+            function handleGridClick(e) {
+                const card = e.target.closest('.rate-card');
+                if (!card) return;
+                selectedInstallment = card.dataset.key;
+                saveState();
+                updateUI();
+            }
+
+            sightGrid.addEventListener('click', handleGridClick);
+            installmentsGrid.addEventListener('click', handleGridClick);
+
+            // Eventos de modo
+            modeButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const nextMode = btn.dataset.mode;
+                    if (nextMode === mode) return;
+                    mode = nextMode;
+                    saveState();
+                    updateUI();
+                });
+            });
+
+            // Eventos de valor
+            initialValueInput.addEventListener('input', (e) => {
+                const rawDigits = e.target.value.replace(/\D/g, '');
+                if (!rawDigits || parseInt(rawDigits, 10) === 0) {
+                    e.target.value = '';
+                } else {
+                    const capped = Math.min(parseInt(rawDigits, 10), MAX_CENTS);
+                    e.target.value = formatCents(capped);
+                }
+                clearError();
+                updateUI();
+            });
+
+            initialValueInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const cents = getInputCents();
+                    if (cents <= 0) {
+                        showError('Por favor, insira um valor válido maior que zero.');
+                        return;
+                    }
+                    clearError();
+                    heroResult.classList.remove('is-pulse');
+                    void heroResult.offsetWidth;
+                    heroResult.classList.add('is-pulse');
+                    showToast('Cálculo atualizado!');
+                }
+            });
+
+            quickClearInput.addEventListener('click', () => {
+                setInputCents(0);
+                clearError();
+                updateUI();
+                initialValueInput.focus();
+            });
+
+            // Eventos de bandeira
+            brandRadios.forEach(radio => {
+                radio.addEventListener('change', () => {
+                    if (!radio.checked) return;
+                    const previousInstallment = selectedInstallment;
+                    selectedBrand = radio.value;
+                    if (previousInstallment === 'debit' && CARD_RATES[selectedBrand].debit <= 0) {
+                        selectedInstallment = '1x';
+                        showToast(`Débito indisponível em ${CARD_RATES[selectedBrand].name}. Alterado para 1x.`);
+                    }
+                    saveState();
+                    updateUI();
+                });
+            });
+
+            // Select de parcelas no visor
+            installmentSelect.addEventListener('change', () => {
+                selectedInstallment = installmentSelect.value;
+                saveState();
+                updateUI();
+            });
+
+            // Copiar apenas o número principal
+            copyValueBtn.addEventListener('click', () => {
+                const baseCents = getInputCents();
+                if (baseCents <= 0) {
+                    showError('Digite um valor antes de copiar.');
+                    initialValueInput.focus();
+                    return;
+                }
+                const brandData = CARD_RATES[selectedBrand];
+                const meta = getConditionMeta(brandData, selectedInstallment);
+                const calc = computeFinancials(baseCents, meta.rate, meta.n, mode);
+                const formatted = formatCents(mode === 'pass' ? calc.grossCents : calc.netCents);
+                copyText(formatted, `Valor R$ ${formatted} copiado!`, copyValueBtn, 'Copiado!');
+            });
+
+            // Copiar orçamento da opção selecionada para WhatsApp
+            copyWhatsappBtn.addEventListener('click', () => {
+                const baseCents = getInputCents();
+                if (baseCents <= 0) {
+                    showError('Digite um valor antes de copiar o orçamento.');
+                    initialValueInput.focus();
+                    return;
+                }
+                const brandData = CARD_RATES[selectedBrand];
+                const meta = getConditionMeta(brandData, selectedInstallment);
+                const calc = computeFinancials(baseCents, meta.rate, meta.n, mode);
+
+                let text = '';
+                if (mode === 'pass') {
+                    text += `💳 *Orçamento de Pagamento*\n`;
+                    text += `• Valor à vista: R$ ${formatCents(baseCents)}\n`;
+                    text += `• Bandeira: ${brandData.name}\n`;
+                    text += `• Condição: ${meta.fullLabel}\n`;
+                    if (meta.n > 1) {
+                        text += `• Parcelas: ${meta.n}x de R$ ${formatCents(calc.installmentCents)}\n`;
+                        if (calc.adjustmentCents > 0) {
+                            text += `  _(1ª parcela de R$ ${formatCents(calc.firstInstallmentCents)})_\n`;
+                        }
+                    }
+                    text += `• *Total a pagar: R$ ${formatCents(calc.grossCents)}*\n`;
+                    text += `• Taxa aplicada: ${formatPercent(meta.rate)}`;
+                } else {
+                    text += `📊 *Simulação de Recebimento*\n`;
+                    text += `• Valor na máquina: R$ ${formatCents(calc.grossCents)}\n`;
+                    text += `• Bandeira: ${brandData.name}\n`;
+                    text += `• Condição: ${meta.fullLabel}\n`;
+                    if (meta.n > 1) {
+                        text += `• Cliente paga: ${meta.n}x de R$ ${formatCents(calc.installmentCents)}\n`;
+                    }
+                    text += `• Taxa descontada: ${formatPercent(meta.rate)} (R$ ${formatCents(calc.feeCents)})\n`;
+                    text += `• *Você recebe: R$ ${formatCents(calc.netCents)}*`;
+                }
+
+                copyText(text, 'Orçamento copiado! Pronto para o WhatsApp.', copyWhatsappBtn, 'Copiado!');
+            });
+
+            // Copiar tabela completa formatada
+            copyTableBtn.addEventListener('click', () => {
+                const baseCents = getInputCents();
+                if (baseCents <= 0) {
+                    showError('Digite um valor antes de copiar a tabela.');
+                    initialValueInput.focus();
+                    return;
+                }
+                const brandData = CARD_RATES[selectedBrand];
+                const keys = [];
+                if (brandData.debit > 0) keys.push('debit');
+                keys.push('1x', ...INSTALLMENT_KEYS);
+
+                const lines = [];
+                if (mode === 'pass') {
+                    lines.push(`📋 *Tabela de Parcelamento (${brandData.name})*`);
+                    lines.push(`Valor à vista: *R$ ${formatCents(baseCents)}*`);
+                    lines.push('');
+                    keys.forEach(k => {
+                        const meta = getConditionMeta(brandData, k);
+                        const calc = computeFinancials(baseCents, meta.rate, meta.n, mode);
+                        if (meta.n === 1) {
+                            const label = k === 'debit' ? 'Débito' : '1x';
+                            lines.push(`• ${label}: R$ ${formatCents(calc.grossCents)}`);
+                        } else {
+                            lines.push(`• ${meta.n}x de R$ ${formatCents(calc.installmentCents)} (Total R$ ${formatCents(calc.grossCents)})`);
+                        }
+                    });
+                } else {
+                    lines.push(`📋 *Tabela Líquida (${brandData.name})*`);
+                    lines.push(`Cobrado na máquina: *R$ ${formatCents(baseCents)}*`);
+                    lines.push('');
+                    keys.forEach(k => {
+                        const meta = getConditionMeta(brandData, k);
+                        const calc = computeFinancials(baseCents, meta.rate, meta.n, mode);
+                        const label = k === 'debit' ? 'Débito' : (k === '1x' ? '1x' : meta.shortLabel);
+                        lines.push(`• ${label} (${formatPercent(meta.rate)}): recebe R$ ${formatCents(calc.netCents)}`);
+                    });
+                }
+
+                copyText(lines.join('\n'), 'Tabela completa copiada!', copyTableBtn, 'Copiada!');
+            });
+
+            // Inicialização
+            loadState();
+            updateUI();
         });
     </script>
 </body>
